@@ -464,10 +464,11 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 16,
     alignItems: "center",
+    elevation: 3,
   },
   listCover: {
-    width: 60,
-    height: 90,
+    width: 80,
+    height: 110,
     borderRadius: 8,
     marginRight: 16,
     backgroundColor: Colors.inputBackground,

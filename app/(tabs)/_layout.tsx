@@ -138,10 +138,10 @@ const styles = StyleSheet.create({
   tabBarInner: {
     borderRadius: 28,
     overflow: "hidden",
-    elevation: 10,
+    elevation: 8,
     shadowColor: "#000",
     shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 10 },
+    shadowOffset: { width: 0, height: 8 },
     shadowRadius: 20,
   },
   tabBar: {

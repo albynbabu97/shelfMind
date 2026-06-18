@@ -34,6 +34,7 @@ interface Book {
   isFavorite?: boolean;
   pageCount: number;
   currentPage: number;
+  rating: number;
 }
 
 export default function HomeScreen() {
@@ -97,7 +98,7 @@ export default function HomeScreen() {
         {/* HEADER SECTION */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.greeting}>Good afternoon, {profile.name}</Text>
+            <Text style={styles.greeting}>Welcome back, {profile.name}</Text>
             <Text style={styles.subGreeting}>
               {completedCount} down,{" "}
               {Math.max(0, profile.yearlyGoal - completedCount)} adventures to
@@ -239,6 +240,17 @@ export default function HomeScreen() {
                         style={{ marginLeft: 6, paddingTop: 6 }}
                       />
                     )}
+                    {book.rating > 0 && (
+                      <View style={styles.ratingTag}>
+                        <Text style={styles.ratingTagText}>{book.rating}</Text>
+                        <Ionicons
+                          name="star"
+                          size={12}
+                          color={Colors.starRating}
+                          style={{ marginLeft: 2 }}
+                        />
+                      </View>
+                    )}
                   </View>
                 </View>
               </TouchableOpacity>
@@ -259,8 +271,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 24,
   },
-  greeting: { fontSize: 24, fontWeight: "800", color: Colors.textPrimary },
-  subGreeting: { fontSize: 14, color: Colors.textSecondary, marginTop: 4 },
+  greeting: { fontSize: 26, fontWeight: "800", color: Colors.textPrimary },
+  subGreeting: {
+    fontSize: 14,
+    color: Colors.primary,
+    marginTop: 4,
+    fontWeight: "700",
+  },
   avatarPlaceholder: {
     width: 48,
     height: 48,
@@ -311,16 +328,32 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 16,
     alignItems: "center",
+    elevation: 3,
   },
   listCover: {
-    width: 60,
-    height: 90,
+    width: 80,
+    height: 110,
     borderRadius: 8,
     marginRight: 16,
     backgroundColor: Colors.inputBackground,
+    boxShadow: "0 0 10px 0 rgba(0, 0, 0, 0.1)",
   },
   listInfo: { flex: 1, justifyContent: "center" },
   tagsRow: { flexDirection: "row", alignItems: "center", marginTop: 8 },
+  ratingTag: {
+    marginLeft: 8,
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    alignSelf: "flex-start",
+    backgroundColor: "#fef3c7",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  ratingTagText: { fontSize: 12, color: "#d97706", fontWeight: "600" },
   shelfTag: {
     alignSelf: "flex-start",
     backgroundColor: Colors.primaryLight,

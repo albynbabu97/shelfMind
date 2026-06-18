@@ -14,8 +14,10 @@ import {
 import Screen from "../../components/Screen";
 import { Colors } from "../../constants/Colors";
 import {
+  getBookShelf,
   getBooksForShelf,
   getShelfCount,
+  isBookFavorite,
 } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../firebaseConfig";
@@ -169,17 +171,29 @@ export default function ShelvesScreen() {
                 <Text style={styles.bookAuthor} numberOfLines={1}>
                   {item.author}
                 </Text>
-                {item.rating > 0 && (
-                  <View style={styles.ratingTag}>
-                    <Text style={styles.ratingTagText}>{item.rating}</Text>
-                    <Ionicons
-                      name="star"
-                      size={12}
-                      color={Colors.starRating}
-                      style={{ marginLeft: 2 }}
-                    />
+                <View style={styles.tagsRow}>
+                  <View style={styles.shelfTag}>
+                    <Text style={styles.shelfTagText}>
+                      {getBookShelf(item)}
+                    </Text>
                   </View>
-                )}
+                  {isBookFavorite(item) && (
+                    <View style={styles.favoriteTag}>
+                      <Ionicons name="heart" size={14} color="#be185d" />
+                    </View>
+                  )}
+                  {item.rating > 0 && (
+                    <View style={styles.ratingTag}>
+                      <Text style={styles.ratingTagText}>{item.rating}</Text>
+                      <Ionicons
+                        name="star"
+                        size={12}
+                        color={Colors.starRating}
+                        style={{ marginLeft: 2 }}
+                      />
+                    </View>
+                  )}
+                </View>
               </View>
             </TouchableOpacity>
           )}
@@ -295,13 +309,15 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 16,
     alignItems: "center",
+    elevation: 3,
   },
   listCover: {
-    width: 60,
-    height: 90,
+    width: 80,
+    height: 110,
     borderRadius: 8,
     marginRight: 16,
     backgroundColor: Colors.inputBackground,
+    boxShadow: "0 0 10px 0 rgba(0, 0, 0, 0.1)",
   },
   listInfo: { flex: 1, justifyContent: "center" },
   bookTitle: { fontSize: 16, fontWeight: "600", color: Colors.textPrimary },
@@ -315,9 +331,29 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 8,
     marginTop: 8,
+    marginLeft: 8,
   },
   ratingTagText: { fontSize: 12, color: "#d97706", fontWeight: "bold" },
-
+  favoriteTag: {
+    alignSelf: "flex-start",
+    paddingVertical: 6,
+    marginTop: 8,
+    marginLeft: 8,
+    height: 24,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  favoriteTagText: { fontSize: 12, color: "#be185d", fontWeight: "bold" },
+  shelfTag: {
+    alignSelf: "flex-start",
+    backgroundColor: Colors.primaryLight,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  shelfTagText: { fontSize: 12, color: Colors.primary, fontWeight: "bold" },
+  tagsRow: { flexDirection: "row", alignItems: "center", marginTop: 8 },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
