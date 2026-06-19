@@ -129,6 +129,7 @@ export async function lookupISBN(isbn: string): Promise<IsbnLookupResult> {
 
   return {
     success: false,
-    message: 'Data not found in either structural ledger.',
+    message:
+      "We couldn't find this book in our databases. Try entering the details manually.",
   };
 }

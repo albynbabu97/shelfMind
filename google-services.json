@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "424671678941",
+    "project_id": "expenz-tracker",
+    "storage_bucket": "expenz-tracker.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:424671678941:android:3ce95ecb71903ed522e634",
+        "android_client_info": {
+          "package_name": "com.albynbabu.ShelfMind"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "424671678941-oj48asvarb4209cqqac3c3u4l4ver3o1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.albynbabu.ShelfMind",
+            "certificate_hash": "60f862ccc7908027389686557860898472157cb6"
+          }
+        },
+        {
+          "client_id": "424671678941-npbetbe6vq4kf71s1udku8r5ule330q1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCcqCBC6ZACzpwcwrCLspIjydqhugCPYK8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "424671678941-npbetbe6vq4kf71s1udku8r5ule330q1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

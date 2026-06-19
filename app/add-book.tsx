@@ -5,7 +5,6 @@ import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Modal,
   ScrollView,
@@ -21,11 +20,14 @@ import { Colors } from "../constants/Colors";
 import { GENRES } from "../constants/Genres";
 import { READING_SHELVES } from "../constants/Shelves";
 import { useAuth } from "../context/AuthContext";
+import { useDialog } from "../context/DialogContext";
 import { db } from "../firebaseConfig";
+import { getFriendlyErrorMessage } from "../utils/errorMessages";
 import { lookupISBN } from "../utils/isbnLookup";
 
 export default function AddBookModal() {
   const { user } = useAuth();
+  const { showDialog } = useDialog();
   const insets = useSafeAreaInsets();
 
   // Form State
@@ -55,10 +57,12 @@ export default function AddBookModal() {
     if (!permission?.granted) {
       const status = await requestPermission();
       if (!status.granted) {
-        Alert.alert(
-          "Permission Denied",
-          "Camera access is required to scan barcodes.",
-        );
+        showDialog({
+          title: 'Camera access needed',
+          message:
+            'Allow camera access so you can scan book barcodes and ISBNs.',
+          icon: 'camera-outline',
+        });
         return;
       }
     }
@@ -82,11 +86,13 @@ export default function AddBookModal() {
     setIsFetching(false);
 
     if (!result.success) {
-      Alert.alert(
-        "Not Found",
-        result.message ??
-          "This book could not be identified automatically. Feel free to enter details manually!",
-      );
+      showDialog({
+        title: 'Book not found',
+        message:
+          result.message ??
+          "We couldn't find this book automatically. You can still add it manually.",
+        icon: 'search-outline',
+      });
       return;
     }
 
@@ -99,7 +105,11 @@ export default function AddBookModal() {
 
   const handleSave = async () => {
     if (!title.trim() || !author.trim()) {
-      Alert.alert("Missing Info", "Title and Author are required fields.");
+      showDialog({
+        title: 'Missing details',
+        message: 'Please add a title and author before saving.',
+        icon: 'create-outline',
+      });
       return;
     }
     if (!user) return;
@@ -124,8 +134,15 @@ export default function AddBookModal() {
       });
 
       router.back();
-    } catch (error: any) {
-      Alert.alert("Save Failed", error.message);
+    } catch (error) {
+      showDialog({
+        title: "Couldn't save book",
+        message: getFriendlyErrorMessage(
+          error,
+          "We couldn't add this book to your library. Please try again.",
+        ),
+        icon: 'alert-circle-outline',
+      });
     } finally {
       setIsSaving(false);
     }

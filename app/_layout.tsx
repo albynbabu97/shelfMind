@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Colors } from "../constants/Colors";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { DialogProvider } from "../context/DialogContext";
 
 // This component handles the actual routing logic based on auth state
 const InitialLayout = () => {
@@ -51,10 +52,12 @@ const InitialLayout = () => {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <StatusBar style="dark" />
-        <InitialLayout />
-      </AuthProvider>
+      <DialogProvider>
+        <AuthProvider>
+          <StatusBar style="dark" />
+          <InitialLayout />
+        </AuthProvider>
+      </DialogProvider>
     </SafeAreaProvider>
   );
 }

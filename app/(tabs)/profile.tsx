@@ -4,7 +4,6 @@ import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,14 +11,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Screen from "../../components/Screen";
 import { Colors } from "../../constants/Colors";
 import { getBookShelf } from "../../constants/Shelves";
-import Screen from "../../components/Screen";
 import { useAuth } from "../../context/AuthContext";
+import { useDialog } from "../../context/DialogContext";
 import { auth, db } from "../../firebaseConfig";
+import { getFriendlyErrorMessage } from "../../utils/errorMessages";
 
 export default function ProfileScreen() {
   const { user } = useAuth();
+  const { showDialog } = useDialog();
 
   // States
   const [profile, setProfile] = useState({
@@ -78,7 +80,11 @@ export default function ProfileScreen() {
   const handleSaveProfile = async () => {
     if (!user) return;
     if (!editName.trim()) {
-      Alert.alert("Hold up!", "Your name cannot be empty.");
+      showDialog({
+        title: "Name required",
+        message: "Please enter your name before saving.",
+        icon: "person-outline",
+      });
       return;
     }
 
@@ -90,22 +96,34 @@ export default function ProfileScreen() {
         updatedAt: new Date(),
       });
       setIsEditing(false);
-    } catch (error: any) {
-      Alert.alert("Save Failed", error.message);
+    } catch (error) {
+      showDialog({
+        title: "Couldn't save profile",
+        message: getFriendlyErrorMessage(
+          error,
+          "We couldn't update your profile. Please try again.",
+        ),
+        icon: "alert-circle-outline",
+      });
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleSignOut = async () => {
-    Alert.alert("Sign Out", "Are you sure you want to leave?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Sign Out",
-        style: "destructive",
-        onPress: async () => await signOut(auth),
-      },
-    ]);
+  const handleSignOut = () => {
+    showDialog({
+      title: "Sign out?",
+      message: "You can sign back in anytime to pick up where you left off.",
+      icon: "log-out-outline",
+      actions: [
+        { label: "Stay", style: "cancel" },
+        {
+          label: "Sign Out",
+          style: "destructive",
+          onPress: () => signOut(auth),
+        },
+      ],
+    });
   };
 
   if (loading) {
@@ -155,10 +173,11 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        <Text style={styles.label}>First Name</Text>
+        <Text style={styles.label}>Display Name</Text>
         <TextInput
           style={styles.input}
           value={editName}
+          maxLength={7}
           onChangeText={setEditName}
           placeholderTextColor={Colors.textSecondary}
         />
@@ -182,95 +201,99 @@ export default function ProfileScreen() {
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-      {/* Edit Button */}
-      <View style={{ alignItems: "flex-end", marginBottom: 16 }}>
-        <TouchableOpacity onPress={() => setIsEditing(true)}>
-          <Text
-            style={{ color: Colors.primary, fontWeight: "bold", fontSize: 16 }}
-          >
-            Edit
+        {/* Edit Button */}
+        <View style={{ alignItems: "flex-end", marginBottom: 16 }}>
+          <TouchableOpacity onPress={() => setIsEditing(true)}>
+            <Text
+              style={{
+                color: Colors.primary,
+                fontWeight: "bold",
+                fontSize: 16,
+              }}
+            >
+              Edit
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* HEADER: Avatar and Info */}
+        <View style={styles.header}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>
+              {profile.name ? profile.name.charAt(0).toUpperCase() : "?"}
+            </Text>
+          </View>
+          <Text style={styles.name}>{profile.name}</Text>
+          <Text style={styles.email}>{user?.email}</Text>
+        </View>
+
+        {/* YEARLY GOAL CARD */}
+        <View style={styles.goalCard}>
+          <View style={styles.goalHeaderRow}>
+            <Text style={styles.cardTitle}>Yearly Goal</Text>
+            <Text style={styles.progressPercent}>{progressPercent}%</Text>
+          </View>
+
+          <View style={styles.progressTrack}>
+            <View
+              style={[styles.progressFill, { width: `${progressPercent}%` }]}
+            />
+          </View>
+
+          <Text style={styles.goalSubtext}>
+            {completedCount} of {profile.yearlyGoal} books read
           </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* HEADER: Avatar and Info */}
-      <View style={styles.header}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {profile.name ? profile.name.charAt(0).toUpperCase() : "?"}
-          </Text>
-        </View>
-        <Text style={styles.name}>{profile.name}</Text>
-        <Text style={styles.email}>{user?.email}</Text>
-      </View>
-
-      {/* YEARLY GOAL CARD */}
-      <View style={styles.goalCard}>
-        <View style={styles.goalHeaderRow}>
-          <Text style={styles.cardTitle}>Yearly Goal</Text>
-          <Text style={styles.progressPercent}>{progressPercent}%</Text>
         </View>
 
-        <View style={styles.progressTrack}>
-          <View
-            style={[styles.progressFill, { width: `${progressPercent}%` }]}
-          />
+        {/* PREFERENCES MENU */}
+        <Text style={styles.sectionTitle}>Preferences</Text>
+        <View style={styles.menuContainer}>
+          <View style={styles.menuItem}>
+            <Ionicons
+              name="notifications-outline"
+              size={24}
+              color={Colors.textPrimary}
+            />
+            <Text style={styles.menuText}>Notifications</Text>
+            <Text style={styles.menuValue}>On</Text>
+          </View>
+          <View style={styles.menuItem}>
+            <Ionicons
+              name="color-palette-outline"
+              size={24}
+              color={Colors.textPrimary}
+            />
+            <Text style={styles.menuText}>App Theme</Text>
+            <Text style={styles.menuValue}>Light</Text>
+          </View>
         </View>
 
-        <Text style={styles.goalSubtext}>
-          {completedCount} of {profile.yearlyGoal} books read
-        </Text>
-      </View>
+        {/* ACCOUNT MENU */}
+        <Text style={styles.sectionTitle}>Account</Text>
+        <View style={styles.menuContainer}>
+          <View style={styles.menuItem}>
+            <Ionicons
+              name="cloud-done-outline"
+              size={24}
+              color={Colors.textPrimary}
+            />
+            <Text style={styles.menuText}>Cloud Sync</Text>
+            <Text style={styles.menuValue}>Active</Text>
+          </View>
 
-      {/* PREFERENCES MENU */}
-      <Text style={styles.sectionTitle}>Preferences</Text>
-      <View style={styles.menuContainer}>
-        <View style={styles.menuItem}>
-          <Ionicons
-            name="notifications-outline"
-            size={24}
-            color={Colors.textPrimary}
-          />
-          <Text style={styles.menuText}>Notifications</Text>
-          <Text style={styles.menuValue}>On</Text>
-        </View>
-        <View style={styles.menuItem}>
-          <Ionicons
-            name="color-palette-outline"
-            size={24}
-            color={Colors.textPrimary}
-          />
-          <Text style={styles.menuText}>App Theme</Text>
-          <Text style={styles.menuValue}>Light</Text>
-        </View>
-      </View>
-
-      {/* ACCOUNT MENU */}
-      <Text style={styles.sectionTitle}>Account</Text>
-      <View style={styles.menuContainer}>
-        <View style={styles.menuItem}>
-          <Ionicons
-            name="cloud-done-outline"
-            size={24}
-            color={Colors.textPrimary}
-          />
-          <Text style={styles.menuText}>Cloud Sync</Text>
-          <Text style={styles.menuValue}>Active</Text>
+          <TouchableOpacity style={styles.menuItem} onPress={handleSignOut}>
+            <Ionicons
+              name="log-out-outline"
+              size={24}
+              color={Colors.destructive}
+            />
+            <Text style={[styles.menuText, { color: Colors.destructive }]}>
+              Sign Out
+            </Text>
+          </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.menuItem} onPress={handleSignOut}>
-          <Ionicons
-            name="log-out-outline"
-            size={24}
-            color={Colors.destructive}
-          />
-          <Text style={[styles.menuText, { color: Colors.destructive }]}>
-            Sign Out
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={{ height: 40 }} />
+        <View style={{ height: 40 }} />
       </ScrollView>
     </Screen>
   );

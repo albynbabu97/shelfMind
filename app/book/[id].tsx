@@ -4,7 +4,6 @@ import { deleteDoc, doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Modal,
   ScrollView,
@@ -15,16 +14,19 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Screen from "../../components/Screen";
 import { Colors } from "../../constants/Colors";
 import { GENRES } from "../../constants/Genres";
 import { isBookFavorite, READING_SHELVES } from "../../constants/Shelves";
-import Screen from "../../components/Screen";
 import { useAuth } from "../../context/AuthContext";
+import { useDialog } from "../../context/DialogContext";
 import { db } from "../../firebaseConfig";
+import { getFriendlyErrorMessage } from "../../utils/errorMessages";
 
 export default function BookDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const { showDialog } = useDialog();
 
   const [book, setBook] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -70,8 +72,12 @@ export default function BookDetailScreen() {
           });
         }
       } else {
-        Alert.alert("Error", "Book not found.");
-        router.back();
+        showDialog({
+          title: 'Book not found',
+          message: 'This book may have been removed from your library.',
+          icon: 'book-outline',
+          actions: [{ label: 'Go Back', onPress: () => router.back() }],
+        });
       }
       setLoading(false);
     });
@@ -83,8 +89,15 @@ export default function BookDetailScreen() {
       await Share.share({
         message: `I'm reading "${book.title}" by ${book.author}! Tracked via ShelfMind.`,
       });
-    } catch (error: any) {
-      Alert.alert("Share Error", error.message);
+    } catch (error) {
+      showDialog({
+        title: "Couldn't share",
+        message: getFriendlyErrorMessage(
+          error,
+          "We couldn't share this book right now. Please try again.",
+        ),
+        icon: 'share-outline',
+      });
     }
   };
 
@@ -95,8 +108,12 @@ export default function BookDetailScreen() {
         currentPage: parseInt(form.currentPage) || 0,
         updatedAt: new Date(),
       });
-    } catch (error) {
-      Alert.alert("Error", "Could not update progress.");
+    } catch {
+      showDialog({
+        title: "Couldn't update progress",
+        message: 'Your reading progress could not be saved. Please try again.',
+        icon: 'alert-circle-outline',
+      });
     }
   };
 
@@ -118,8 +135,15 @@ export default function BookDetailScreen() {
         updatedAt: new Date(),
       });
       setIsEditing(false);
-    } catch (error: any) {
-      Alert.alert("Save Failed", error.message);
+    } catch (error) {
+      showDialog({
+        title: "Couldn't save changes",
+        message: getFriendlyErrorMessage(
+          error,
+          "We couldn't update this book. Please try again.",
+        ),
+        icon: 'alert-circle-outline',
+      });
     } finally {
       setIsSaving(false);
     }
@@ -138,31 +162,43 @@ export default function BookDetailScreen() {
       });
       setForm((prev) => ({ ...prev, isFavorite: nextValue }));
     } catch {
-      Alert.alert("Error", "Could not update favorite status.");
+      showDialog({
+        title: "Couldn't update favorite",
+        message: 'Your favorite status could not be saved. Please try again.',
+        icon: 'heart-outline',
+      });
     }
   };
 
   const handleDelete = () => {
-    Alert.alert(
-      "Delete Book",
-      `Are you sure you want to remove "${book.title}" from your library?`,
-      [
-        { text: "Cancel", style: "cancel" },
+    showDialog({
+      title: 'Remove this book?',
+      message: `"${book.title}" will be permanently removed from your library.`,
+      icon: 'trash-outline',
+      actions: [
+        { label: 'Keep', style: 'cancel' },
         {
-          text: "Delete",
-          style: "destructive",
+          label: 'Delete',
+          style: 'destructive',
           onPress: async () => {
             if (!user || !id) return;
             try {
               await deleteDoc(doc(db, "users", user.uid, "books", id));
               router.replace("/(tabs)");
-            } catch (error: any) {
-              Alert.alert("Error deleting book", error.message);
+            } catch (error) {
+              showDialog({
+                title: "Couldn't delete book",
+                message: getFriendlyErrorMessage(
+                  error,
+                  "We couldn't remove this book. Please try again.",
+                ),
+                icon: 'alert-circle-outline',
+              });
             }
           },
         },
       ],
-    );
+    });
   };
 
   if (loading || !book)
