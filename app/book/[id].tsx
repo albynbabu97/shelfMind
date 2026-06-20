@@ -17,7 +17,7 @@ import {
 import Screen from "../../components/Screen";
 import { Colors } from "../../constants/Colors";
 import { GENRES } from "../../constants/Genres";
-import { isBookFavorite, READING_SHELVES } from "../../constants/Shelves";
+import { READING_SHELVES, isBookFavorite } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { useDialog } from "../../context/DialogContext";
 import { db } from "../../firebaseConfig";
@@ -63,7 +63,8 @@ export default function BookDetailScreen() {
             coverImage: data.coverImage || "",
             pageCount: data.pageCount?.toString() || "0",
             currentPage: data.currentPage?.toString() || "0",
-            shelf: data.shelf === "Favorites" ? "Reading" : data.shelf || "Reading",
+            shelf:
+              data.shelf === "Favorites" ? "Reading" : data.shelf || "Reading",
             isFavorite: isBookFavorite(data),
             genre: data.genre || "",
             rating: data.rating || 0,
@@ -73,10 +74,10 @@ export default function BookDetailScreen() {
         }
       } else {
         showDialog({
-          title: 'Book not found',
-          message: 'This book may have been removed from your library.',
-          icon: 'book-outline',
-          actions: [{ label: 'Go Back', onPress: () => router.back() }],
+          title: "Book not found",
+          message: "This book may have been removed from your library.",
+          icon: "book-outline",
+          actions: [{ label: "Go Back", onPress: () => router.back() }],
         });
       }
       setLoading(false);
@@ -96,7 +97,7 @@ export default function BookDetailScreen() {
           error,
           "We couldn't share this book right now. Please try again.",
         ),
-        icon: 'share-outline',
+        icon: "share-outline",
       });
     }
   };
@@ -111,8 +112,8 @@ export default function BookDetailScreen() {
     } catch {
       showDialog({
         title: "Couldn't update progress",
-        message: 'Your reading progress could not be saved. Please try again.',
-        icon: 'alert-circle-outline',
+        message: "Your reading progress could not be saved. Please try again.",
+        icon: "alert-circle-outline",
       });
     }
   };
@@ -142,7 +143,7 @@ export default function BookDetailScreen() {
           error,
           "We couldn't update this book. Please try again.",
         ),
-        icon: 'alert-circle-outline',
+        icon: "alert-circle-outline",
       });
     } finally {
       setIsSaving(false);
@@ -164,22 +165,22 @@ export default function BookDetailScreen() {
     } catch {
       showDialog({
         title: "Couldn't update favorite",
-        message: 'Your favorite status could not be saved. Please try again.',
-        icon: 'heart-outline',
+        message: "Your favorite status could not be saved. Please try again.",
+        icon: "heart-outline",
       });
     }
   };
 
   const handleDelete = () => {
     showDialog({
-      title: 'Remove this book?',
+      title: "Remove this book?",
       message: `"${book.title}" will be permanently removed from your library.`,
-      icon: 'trash-outline',
+      icon: "trash-outline",
       actions: [
-        { label: 'Keep', style: 'cancel' },
+        { label: "Keep", style: "cancel" },
         {
-          label: 'Delete',
-          style: 'destructive',
+          label: "Delete",
+          style: "destructive",
           onPress: async () => {
             if (!user || !id) return;
             try {
@@ -192,7 +193,7 @@ export default function BookDetailScreen() {
                   error,
                   "We couldn't remove this book. Please try again.",
                 ),
-                icon: 'alert-circle-outline',
+                icon: "alert-circle-outline",
               });
             }
           },
@@ -462,7 +463,9 @@ export default function BookDetailScreen() {
               <Ionicons
                 name={isBookFavorite(book) ? "heart" : "heart-outline"}
                 size={22}
-                color={isBookFavorite(book) ? Colors.primary : Colors.textPrimary}
+                color={
+                  isBookFavorite(book) ? Colors.primary : Colors.textPrimary
+                }
               />
             </TouchableOpacity>
             <TouchableOpacity
@@ -530,19 +533,31 @@ export default function BookDetailScreen() {
           >
             <Text style={styles.cardTitle}>Reading Progress</Text>
             <Text style={styles.progressPercent}>
-              {Math.round(progressPercentage)}%
+              {book.shelf === "Completed"
+                ? "100"
+                : Math.round(progressPercentage)}
+              %
             </Text>
           </View>
           <View style={styles.progressTrack}>
             <View
-              style={[styles.progressFill, { width: `${progressPercentage}%` }]}
+              style={[
+                styles.progressFill,
+                {
+                  width: `${book.shelf === "Completed" ? "100" : Math.round(progressPercentage)}%`,
+                },
+              ]}
             />
           </View>
           <View style={styles.inlineUpdateRow}>
             <Text style={{ color: Colors.textSecondary }}>Page</Text>
             <TextInput
               style={styles.inlineInput}
-              value={form.currentPage}
+              value={
+                book.shelf === "Completed"
+                  ? book.pageCount.toString()
+                  : form.currentPage.toString()
+              }
               onChangeText={(t) => setForm({ ...form, currentPage: t })}
               keyboardType="numeric"
               onEndEditing={handleUpdateProgress}
@@ -719,6 +734,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
+    marginLeft: 8,
   },
   genreTagText: { color: "#64748b", fontWeight: "bold", fontSize: 12 },
   card: {
