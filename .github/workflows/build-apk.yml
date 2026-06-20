@@ -1,49 +1,38 @@
-name: Pure GitHub Actions APK Build
+name: Expo EAS Cloud APK Build
 on:
   push:
     branches:
-      - main 
-
-# CRITICAL: This gives the automated robot permission to create a Release on your repo page
-permissions:
-  contents: write
+      - main # Triggers when you push to main
 
 jobs:
-  build-android:
-    name: Compile Android APK
+  build:
+    name: Compile Android Preview APK via EAS
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      # 1. Pull the code down from GitHub
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 2. Setup modern Node.js environment
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
 
-      - name: Setup Java JDK 17
-        uses: actions/setup-java@v4
+      # 3. Authenticate with Expo using your token
+      - name: Setup EAS and Expo CLI
+        uses: expo/expo-github-action@v8
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          expo-version: latest
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Install Node Modules
+      # 4. Install project dependencies cleanly
+      - name: Install Project Dependencies
         run: npm install
 
-      - name: Expo Prebuild
-        run: npx expo prebuild --platform android --clean
-
-      - name: Build Android APK
-        working-directory: ./android
-        run: ./gradlew assembleRelease
-
-      # NEW: Uploads the finished APK directly to the Releases tab!
-      - name: Publish to GitHub Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: build-${{ github.run_number }} # Auto-generates a tag like 'build-42'
-          name: ShelfMind Auto-Build #${{ github.run_number }}
-          body: "Automated APK build generated from the main branch."
-          files: android/app/build/outputs/apk/release/app-release.apk
+      # 5. Hand off the project to Expo's specialized cloud compilers
+      - name: Trigger EAS Cloud Build
+        run: eas build --platform android --profile preview --non-interactive
