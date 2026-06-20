@@ -241,7 +241,9 @@ export default function ProfileScreen() {
           </View>
 
           <Text style={styles.goalSubtext}>
-            {completedCount} of {profile.yearlyGoal} books read
+            {completedCount > profile.yearlyGoal
+              ? "You've read more books than your goal!"
+              : `${completedCount} of ${profile.yearlyGoal} books read`}
           </Text>
         </View>
 

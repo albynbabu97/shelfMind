@@ -100,9 +100,9 @@ export default function HomeScreen() {
           <View>
             <Text style={styles.greeting}>Welcome back, {profile.name}</Text>
             <Text style={styles.subGreeting}>
-              {completedCount} down,{" "}
-              {Math.max(0, profile.yearlyGoal - completedCount)} adventures to
-              go!
+              {completedCount > profile.yearlyGoal
+                ? "You've read more books than your goal!"
+                : `${completedCount} down, ${Math.max(0, profile.yearlyGoal - completedCount)} adventures to go!`}
             </Text>
           </View>
           <TouchableOpacity onPress={() => router.push("/profile")}>
@@ -190,7 +190,8 @@ export default function HomeScreen() {
         {/* MY BOOKSHELF LIST */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>
-            {searchQuery ? "Search Results" : "My Bookshelf"}
+            {searchQuery ? "Search Results" : "My Bookshelf"} (
+            {displayedBooks.length})
           </Text>
 
           {displayedBooks.length === 0 ? (
