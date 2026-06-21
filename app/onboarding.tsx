@@ -192,102 +192,102 @@ export default function OnboardingScreen() {
         </View>
 
         <View style={styles.formContainer}>
-            {!isLogin && (
-              <TextInput
-                style={styles.input}
-                placeholder="Your Display Name"
-                value={name}
-                maxLength={7}
-                onChangeText={setName}
-                autoCapitalize="words"
-                returnKeyType="next"
-                placeholderTextColor={Colors.textSecondary}
-              />
-            )}
+          {!isLogin && (
             <TextInput
               style={styles.input}
-              placeholder="Email address"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
+              placeholder="Your Display Name"
+              value={name}
+              maxLength={7}
+              onChangeText={setName}
+              autoCapitalize="words"
               returnKeyType="next"
               placeholderTextColor={Colors.textSecondary}
             />
-            <View style={styles.passwordContainer}>
-              <TextInput
-                style={[styles.input, styles.passwordInput]}
-                placeholder="Password"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-                returnKeyType="done"
-                onSubmitEditing={handleAuth}
-                placeholderTextColor={Colors.textSecondary}
-              />
-              <TouchableOpacity
-                style={styles.passwordToggle}
-                onPress={() => setShowPassword((prev) => !prev)}
-                accessibilityLabel={
-                  showPassword ? "Hide password" : "Show password"
-                }
-              >
-                <Ionicons
-                  name={showPassword ? "eye-off-outline" : "eye-outline"}
-                  size={22}
-                  color={Colors.textSecondary}
-                />
-              </TouchableOpacity>
-            </View>
-
+          )}
+          <TextInput
+            style={styles.input}
+            placeholder="Email address"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            returnKeyType="next"
+            placeholderTextColor={Colors.textSecondary}
+          />
+          <View style={styles.passwordContainer}>
+            <TextInput
+              style={[styles.input, styles.passwordInput]}
+              placeholder="Password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              returnKeyType="done"
+              onSubmitEditing={handleAuth}
+              placeholderTextColor={Colors.textSecondary}
+            />
             <TouchableOpacity
-              style={styles.button}
-              onPress={handleAuth}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text style={styles.buttonText}>
-                  {isLogin ? "Sign In" : "Create Account"}
-                </Text>
-              )}
-            </TouchableOpacity>
-
-            <View style={styles.dividerRow}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>OR</Text>
-              <View style={styles.dividerLine} />
-            </View>
-
-            <TouchableOpacity
-              style={styles.googleButton}
-              onPress={handleGoogleSignIn}
+              style={styles.passwordToggle}
+              onPress={() => setShowPassword((prev) => !prev)}
+              accessibilityLabel={
+                showPassword ? "Hide password" : "Show password"
+              }
             >
               <Ionicons
-                name="logo-google"
-                size={20}
-                color={Colors.textPrimary}
-                style={{ marginRight: 12 }}
+                name={showPassword ? "eye-off-outline" : "eye-outline"}
+                size={22}
+                color={Colors.textSecondary}
               />
-              <Text style={styles.googleButtonText}>Continue with Google</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => {
-                Keyboard.dismiss();
-                setIsLogin(!isLogin);
-                setName("");
-              }}
-              style={styles.toggleButton}
-            >
-              <Text style={styles.toggleText}>
-                {isLogin
-                  ? "Don't have an account? Sign Up"
-                  : "Already have an account? Sign In"}
-              </Text>
             </TouchableOpacity>
           </View>
+
+          <TouchableOpacity
+            style={styles.button}
+            onPress={handleAuth}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>
+                {isLogin ? "Sign In" : "Create Account"}
+              </Text>
+            )}
+          </TouchableOpacity>
+
+          {/* <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>OR</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <TouchableOpacity
+            style={styles.googleButton}
+            onPress={handleGoogleSignIn}
+          >
+            <Ionicons
+              name="logo-google"
+              size={20}
+              color={Colors.textPrimary}
+              style={{ marginRight: 12 }}
+            />
+            <Text style={styles.googleButtonText}>Continue with Google</Text>
+          </TouchableOpacity> */}
+
+          <TouchableOpacity
+            onPress={() => {
+              Keyboard.dismiss();
+              setIsLogin(!isLogin);
+              setName("");
+            }}
+            style={styles.toggleButton}
+          >
+            <Text style={styles.toggleText}>
+              {isLogin
+                ? "Don't have an account? Sign Up"
+                : "Already have an account? Sign In"}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </Screen>
   );
