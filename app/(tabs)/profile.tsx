@@ -247,29 +247,6 @@ export default function ProfileScreen() {
           </Text>
         </View>
 
-        {/* PREFERENCES MENU */}
-        <Text style={styles.sectionTitle}>Preferences</Text>
-        <View style={styles.menuContainer}>
-          <View style={styles.menuItem}>
-            <Ionicons
-              name="notifications-outline"
-              size={24}
-              color={Colors.textPrimary}
-            />
-            <Text style={styles.menuText}>Notifications</Text>
-            <Text style={styles.menuValue}>On</Text>
-          </View>
-          <View style={styles.menuItem}>
-            <Ionicons
-              name="color-palette-outline"
-              size={24}
-              color={Colors.textPrimary}
-            />
-            <Text style={styles.menuText}>App Theme</Text>
-            <Text style={styles.menuValue}>Light</Text>
-          </View>
-        </View>
-
         {/* ACCOUNT MENU */}
         <Text style={styles.sectionTitle}>Account</Text>
         <View style={styles.menuContainer}>
