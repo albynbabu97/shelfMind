@@ -16,7 +16,15 @@ type Entry = CoverData & {
 
 const cloth = ["#864A39", "#38536C", "#54533B", "#704262", "#236154"];
 
-export function BookCover({ book, width }: { book: CoverData; width: number }) {
+export function BookCover({
+  book,
+  width,
+  onImageError,
+}: {
+  book: CoverData;
+  width: number;
+  onImageError?: () => void;
+}) {
   const [failed, setFailed] = useState<string>();
   const uri = book.coverImage;
   const title = book.title || "Untitled";
@@ -37,7 +45,10 @@ export function BookCover({ book, width }: { book: CoverData; width: number }) {
         <Image
           source={{ uri }}
           style={StyleSheet.absoluteFill}
-          onError={() => setFailed(uri)}
+          onError={() => {
+            setFailed(uri);
+            onImageError?.();
+          }}
         />
       ) : (
         <View style={styles.frame}>

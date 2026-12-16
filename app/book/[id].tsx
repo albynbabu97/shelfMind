@@ -31,6 +31,7 @@ export default function BookDetailScreen() {
   const [book, setBook] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [coverBusy, setCoverBusy] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [form, setForm] = useState(emptyBook);
   useEffect(() => {
@@ -218,7 +219,10 @@ export default function BookDetailScreen() {
               <Text style={styles.headerButton}>Cancel</Text>
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Edit Book</Text>
-            <TouchableOpacity onPress={handleSaveEdit} disabled={isSaving}>
+            <TouchableOpacity
+              onPress={handleSaveEdit}
+              disabled={isSaving || coverBusy}
+            >
               {isSaving ? (
                 <ActivityIndicator size="small" color={Colors.primary} />
               ) : (
@@ -241,7 +245,12 @@ export default function BookDetailScreen() {
             autoCapitalize="characters"
             onChangeText={(isbn) => setForm({ ...form, isbn })}
           />
-          <BookFields form={form} setForm={setForm} />
+          <BookFields
+            disabled={isSaving}
+            onCoverBusy={setCoverBusy}
+            form={form}
+            setForm={setForm}
+          />
           <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
             <Ionicons
               name="trash-outline"

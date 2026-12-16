@@ -52,3 +52,12 @@ test("ISBN categories distinguish fiction and specific genres", () => {
   assert.equal(mapToGenre("Science Fiction"), "Sci-Fi");
   assert.equal(mapToGenre("Fiction / Mystery"), "Mystery");
 });
+
+test("a custom photo survives edits and can be removed", () => {
+  const coverImage = "data:image/jpeg;base64,/9j/2Q==";
+  const saved = prepareBook({ ...draft, coverImage }).book;
+  assert.equal(saved.coverImage, coverImage);
+  const edit = { ...draft, coverImage: saved.coverImage, rating: 5 };
+  assert.equal(prepareBook(edit).book.coverImage, coverImage);
+  assert.equal(prepareBook({ ...edit, coverImage: "" }).book.coverImage, "");
+});

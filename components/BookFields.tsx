@@ -1,3 +1,4 @@
+import CoverPicker from "./CoverPicker";
 import { Ionicons } from "@expo/vector-icons";
 import type { Dispatch, SetStateAction } from "react";
 import {
@@ -15,13 +16,27 @@ import type { BookForm } from "../utils/bookForm";
 
 type Props = {
   form: BookForm;
+  disabled: boolean;
+  onCoverBusy: (busy: boolean) => void;
   setForm: Dispatch<SetStateAction<BookForm>>;
 };
 
-export default function BookFields({ form, setForm }: Props) {
+export default function BookFields({
+  form,
+  setForm,
+  disabled,
+  onCoverBusy,
+}: Props) {
   const finished = form.shelf === "Completed" && Number(form.pageCount) > 0;
   return (
     <>
+      <CoverPicker
+        title={form.title}
+        value={form.coverImage}
+        onChange={(coverImage) => setForm((prev) => ({ ...prev, coverImage }))}
+        disabled={disabled}
+        onBusy={onCoverBusy}
+      />
       <Text style={eyebrow}>Book details</Text>
       <Text style={styles.label}>Title *</Text>
       <TextInput
@@ -37,14 +52,6 @@ export default function BookFields({ form, setForm }: Props) {
         onChangeText={(t) => setForm({ ...form, author: t })}
       />
 
-      <Text style={styles.label}>Cover image URL</Text>
-      <TextInput
-        style={styles.input}
-        autoCapitalize="none"
-        keyboardType="url"
-        value={form.coverImage}
-        onChangeText={(coverImage) => setForm({ ...form, coverImage })}
-      />
       <Text style={[eyebrow, { marginTop: 26 }]}>Reading progress</Text>
       <View style={[styles.row, { justifyContent: "space-between" }]}>
         <View style={styles.halfInput}>

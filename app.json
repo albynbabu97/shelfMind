@@ -33,6 +33,21 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo to use as a book cover.",
+          "cameraPermission": "Take book cover photos and scan ISBN barcodes.",
+          "microphonePermission": false,
+          "colors": {
+            "cropToolbarColor": "#123C35",
+            "cropToolbarIconColor": "#FFFFFF",
+            "cropToolbarActionTextColor": "#F5C77E",
+            "cropBackButtonIconColor": "#FFFFFF",
+            "cropBackgroundColor": "#192E29"
+          }
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",

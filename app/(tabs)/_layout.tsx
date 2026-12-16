@@ -1,37 +1,82 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, Tabs } from "expo-router";
-import {
-  BottomTabBar,
-  BottomTabBarProps,
-} from "expo-router/build/react-navigation/bottom-tabs";
-import {
-  StyleSheet,
-  TouchableOpacity,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import type { BottomTabBarProps } from "expo-router/build/react-navigation/bottom-tabs";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Colors } from "../../constants/Colors";
 
-const TAB_BAR_WIDTH_RATIO = 0.9;
+const icons: Record<
+  string,
+  [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]
+> = {
+  index: ["home-outline", "home"],
+  explore: ["compass-outline", "compass"],
+  bookmarks: ["library-outline", "library"],
+  profile: ["person-outline", "person"],
+};
 
-function FloatingTabBar(props: BottomTabBarProps) {
-  const { width } = useWindowDimensions();
+function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { bottom } = useSafeAreaInsets();
-  const tabBarWidth = Math.min(580, width * TAB_BAR_WIDTH_RATIO);
-
   return (
-    <View
-      pointerEvents="box-none"
-      style={[styles.tabBarOuter, { bottom: Math.max(bottom, 12) }]}
-    >
-      <View style={[styles.tabBarInner, { width: tabBarWidth }]}>
-        <BottomTabBar
-          {...props}
-          insets={{ ...props.insets, bottom: 0 }}
-          style={styles.tabBar}
-        />
-      </View>
+    <View style={[styles.bar, { bottom: Math.max(bottom, 12) }]}>
+      {state.routes.map((route, index) => {
+        const active = state.index === index;
+        const add = route.name === "add";
+        const color = active ? Colors.primary : Colors.textSecondary;
+        const label = descriptors[route.key].options.title ?? route.name;
+        return (
+          <TouchableOpacity
+            key={route.key}
+            style={styles.cell}
+            accessibilityRole={add ? "button" : "tab"}
+            accessibilityLabel={label}
+            accessibilityState={{ selected: active }}
+            onLongPress={() =>
+              navigation.emit({ type: "tabLongPress", target: route.key })
+            }
+            onPress={() => {
+              const event = navigation.emit({
+                type: "tabPress",
+                target: route.key,
+                canPreventDefault: true,
+              });
+              if (event.defaultPrevented) return;
+              if (add) router.push("/add-book");
+              else if (!active) navigation.navigate(route.name, route.params);
+            }}
+          >
+            {add ? (
+              <View style={styles.add}>
+                <Ionicons
+                  name="add"
+                  size={28}
+                  color="white"
+                  style={styles.icon}
+                />
+              </View>
+            ) : (
+              <>
+                <Ionicons
+                  name={
+                    icons[route.name]?.[active ? 1 : 0] ?? "ellipse-outline"
+                  }
+                  size={23}
+                  color={color}
+                  style={styles.icon}
+                />
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  maxFontSizeMultiplier={1.25}
+                  style={[styles.label, { color }]}
+                >
+                  {label}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        );
+      })}
     </View>
   );
 }
@@ -40,146 +85,52 @@ export default function TabLayout() {
   return (
     <Tabs
       tabBar={(props) => <FloatingTabBar {...props} />}
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.textSecondary,
-        tabBarShowLabel: true,
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: "600",
-          paddingBottom: 6,
-        },
-        // THIS KILLS THE RIPPLE: Replaces the default button with a standard TouchableOpacity
-        tabBarButton: (props) => (
-          <TouchableOpacity {...(props as any)} activeOpacity={0.6} />
-        ),
-      }}
+      screenOptions={{ headerShown: false }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color, focused }) => (
-            // Swaps to the filled icon when active, outline when inactive
-            <Ionicons
-              name={focused ? "home" : "home-outline"}
-              size={24}
-              color={color}
-            />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: "Explore",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "compass" : "compass-outline"}
-              size={24}
-              color={color}
-            />
-          ),
-        }}
-      />
-
-      {/* THE CENTER ADD BUTTON (+) */}
-      <Tabs.Screen
-        name="add"
-        options={{
-          title: "",
-          // This custom button overrides the global tabBarButton so it keeps its unique styling
-          tabBarButton: () => (
-            <View style={styles.centerButtonWrapper}>
-              <TouchableOpacity
-                accessibilityLabel="Add book"
-                accessibilityRole="button"
-                style={styles.centerButton}
-                onPress={() => router.push("/add-book")}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="add" size={28} color="#fff" />
-              </TouchableOpacity>
-            </View>
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="bookmarks"
-        options={{
-          title: "Shelves",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "library" : "library-outline"}
-              size={24}
-              color={color}
-            />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profile",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "person" : "person-outline"}
-              size={24}
-              color={color}
-            />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: "Home" }} />
+      <Tabs.Screen name="explore" options={{ title: "Explore" }} />
+      <Tabs.Screen name="add" options={{ title: "Add book" }} />
+      <Tabs.Screen name="bookmarks" options={{ title: "Shelves" }} />
+      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  tabBarOuter: {
+  bar: {
     position: "absolute",
-
-    left: 0,
-    right: 0,
-    alignItems: "center",
-  },
-  tabBarInner: {
-    borderRadius: 30,
+    alignSelf: "center",
+    width: "90%",
+    maxWidth: 580,
+    flexDirection: "row",
+    minHeight: 68,
+    borderRadius: 32,
+    paddingHorizontal: 5,
     backgroundColor: Colors.cardBackground,
     borderWidth: 1,
     borderColor: Colors.border,
-    overflow: "hidden",
-    elevation: 4,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 8 },
-    shadowRadius: 20,
+    boxShadow: "0 5px 18px rgba(18,60,53,0.12)",
   },
-  tabBar: {
-    backgroundColor: Colors.cardBackground,
-    height: 66,
-    borderTopWidth: 0,
-    borderTopColor: "transparent",
-  },
-  centerButtonWrapper: {
+  cell: {
     flex: 1,
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
+    gap: 3,
+    paddingVertical: 8,
   },
-  centerButton: {
+  icon: { includeFontPadding: false, textAlignVertical: "center" },
+  label: {
+    includeFontPadding: false,
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: "600",
+  },
+  add: {
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: Colors.primary,
-    justifyContent: "center",
     alignItems: "center",
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 4,
+    justifyContent: "center",
+    backgroundColor: Colors.primary,
   },
 });

@@ -7,7 +7,6 @@ import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -31,10 +30,11 @@ export default function AddBookModal() {
   const insets = useSafeAreaInsets();
 
   const [form, setForm] = useState(emptyBook);
-  const { isbn, coverImage } = form;
+  const { isbn } = form;
   const setIsbn = (isbn: string) => setForm((prev) => ({ ...prev, isbn }));
   // UI States
   const [isFetching, setIsFetching] = useState(false);
+  const [coverBusy, setCoverBusy] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
   const [scanned, setScanned] = useState(false);
@@ -89,7 +89,9 @@ export default function AddBookModal() {
       ...prev,
       title: result.title ?? "",
       author: result.author ?? "",
-      coverImage: result.cover ?? emptyBook.coverImage,
+      coverImage: prev.coverImage.startsWith("data:image/")
+        ? prev.coverImage
+        : (result.cover ?? emptyBook.coverImage),
       pageCount: result.pageCount ?? "",
       genre: result.genre ?? "",
     }));
@@ -163,7 +165,7 @@ export default function AddBookModal() {
           <TouchableOpacity
             style={styles.fetchButton}
             onPress={() => runISBNLookup(isbn)}
-            disabled={isFetching}
+            disabled={isFetching || coverBusy || isSaving}
           >
             {isFetching ? (
               <ActivityIndicator color="#fff" />
@@ -175,7 +177,7 @@ export default function AddBookModal() {
 
         <TouchableOpacity
           style={styles.scanButton}
-          disabled={isFetching}
+          disabled={isFetching || coverBusy || isSaving}
           onPress={startScanning}
         >
           <Ionicons name="barcode-outline" size={22} color={Colors.primary} />
@@ -184,16 +186,16 @@ export default function AddBookModal() {
 
         <View style={styles.divider} />
 
-        {!!coverImage && (
-          <View style={styles.coverPreviewContainer}>
-            <Image source={{ uri: coverImage }} style={styles.coverImage} />
-          </View>
-        )}
-        <BookFields form={form} setForm={setForm} />
+        <BookFields
+          disabled={isSaving || isFetching}
+          onCoverBusy={setCoverBusy}
+          form={form}
+          setForm={setForm}
+        />
         <TouchableOpacity
           style={styles.saveButton}
           onPress={handleSave}
-          disabled={isSaving || isFetching}
+          disabled={isSaving || isFetching || coverBusy}
         >
           {isSaving ? (
             <ActivityIndicator color="#fff" />
@@ -320,13 +322,6 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: Colors.inputBackground,
     marginBottom: 24,
-  },
-  coverPreviewContainer: { alignItems: "center", marginBottom: 24 },
-  coverImage: {
-    width: 100,
-    height: 150,
-    borderRadius: 12,
-    backgroundColor: Colors.inputBackground,
   },
   saveButton: {
     backgroundColor: Colors.primary,
