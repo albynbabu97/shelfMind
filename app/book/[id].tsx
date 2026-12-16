@@ -1,3 +1,4 @@
+import BookLoan from "../../components/BookLoan";
 import ReadingProgress from "../../components/ReadingProgress";
 import { shareText } from "../../utils/reading";
 import BookFields from "../../components/BookFields";
@@ -250,6 +251,8 @@ export default function BookDetailScreen() {
     <Screen>
       <View style={styles.decorativeBg} />
       <ScrollView
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: 60 }}
         showsVerticalScrollIndicator={false}
       >
@@ -326,6 +329,7 @@ export default function BookDetailScreen() {
           </View>
         </View>
 
+        <BookLoan key={id} id={id} loan={book.loan} />
         <ReadingProgress book={book} />
 
         {/* Stats Row */}

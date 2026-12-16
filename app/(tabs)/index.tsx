@@ -1,3 +1,5 @@
+import LoanBell from "../../components/LoanBell";
+import type { Loan } from "../../utils/loans";
 import { readingProgress } from "../../utils/reading";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -11,6 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import {
   FlatList,
+  Pressable,
   useWindowDimensions,
   ActivityIndicator,
   StyleSheet,
@@ -37,6 +40,7 @@ interface Book {
   pageCount: number;
   currentPage: number;
   rating: number;
+  loan?: Loan;
 }
 
 export default function HomeScreen() {
@@ -127,6 +131,7 @@ export default function HomeScreen() {
                   Hello, {first}
                 </Text>
               </View>
+              {!loading && !loadFailed && <LoanBell books={books} />}
               <TouchableOpacity
                 accessibilityLabel="Open profile"
                 style={styles.avatar}
@@ -165,6 +170,7 @@ export default function HomeScreen() {
                 {readingBooks.length > 0 && (
                   <FlatList
                     horizontal
+                    removeClippedSubviews={false}
                     data={readingBooks}
                     keyExtractor={(book) => book.id}
                     showsHorizontalScrollIndicator={false}
@@ -174,7 +180,8 @@ export default function HomeScreen() {
                     renderItem={({ item, index }) => {
                       const { page, total, percent } = readingProgress(item);
                       return (
-                        <TouchableOpacity
+                        <Pressable
+                          accessibilityRole="button"
                           style={[styles.feature, { width: span }]}
                           onPress={() => router.push(`/book/${item.id}`)}
                         >
@@ -212,7 +219,7 @@ export default function HomeScreen() {
                                 : ""}
                             </Text>
                           </View>
-                        </TouchableOpacity>
+                        </Pressable>
                       );
                     }}
                   />
