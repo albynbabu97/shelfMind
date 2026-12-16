@@ -1,3 +1,4 @@
+import { readingProgress } from "../../utils/reading";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
@@ -171,14 +172,7 @@ export default function HomeScreen() {
                     decelerationRate="fast"
                     contentContainerStyle={{ gap: 12 }}
                     renderItem={({ item, index }) => {
-                      const page = Math.max(0, item.currentPage || 0);
-                      const percent =
-                        item.pageCount > 0
-                          ? Math.min(
-                              100,
-                              Math.round((page * 100) / item.pageCount),
-                            )
-                          : 0;
+                      const { page, total, percent } = readingProgress(item);
                       return (
                         <TouchableOpacity
                           style={[styles.feature, { width: span }]}
@@ -201,7 +195,7 @@ export default function HomeScreen() {
                             <Text numberOfLines={1} style={styles.author}>
                               {item.author}
                             </Text>
-                            {item.pageCount > 0 && (
+                            {percent !== null && (
                               <View style={styles.track}>
                                 <View
                                   style={[
@@ -213,8 +207,8 @@ export default function HomeScreen() {
                             )}
                             <Text style={styles.pages}>
                               Page {page}
-                              {item.pageCount > 0
-                                ? ` of ${item.pageCount}  ·  ${percent}%`
+                              {percent !== null
+                                ? ` of ${total}  ·  ${percent}%`
                                 : ""}
                             </Text>
                           </View>
@@ -336,7 +330,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 18,
   },
-  kicker: { ...eyebrow, letterSpacing: 0.8, color: Colors.gold, marginBottom: 9 },
+  kicker: {
+    ...eyebrow,
+    letterSpacing: 0.8,
+    color: Colors.gold,
+    marginBottom: 9,
+  },
   title: {
     fontFamily: serif,
     fontSize: 22,

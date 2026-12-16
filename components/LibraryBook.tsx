@@ -77,7 +77,7 @@ export function BookCover({
   );
 }
 
-export function BookRow({ book }: { book: Entry }) {
+export function BookRow({ book, excerpt }: { book: Entry; excerpt?: string }) {
   const status = getBookShelf(book);
   return (
     <TouchableOpacity
@@ -93,6 +93,11 @@ export function BookRow({ book }: { book: Entry }) {
         <Text style={styles.author} numberOfLines={1}>
           {book.author}
         </Text>
+        {excerpt ? (
+          <Text style={styles.excerpt} numberOfLines={3}>
+            {excerpt}
+          </Text>
+        ) : null}
         <View style={styles.meta}>
           <Text style={styles.status}>
             {status === "DNF" ? "Did not finish" : status}
@@ -119,6 +124,12 @@ export function BookRow({ book }: { book: Entry }) {
 }
 
 const styles = StyleSheet.create({
+  excerpt: {
+    fontFamily: serif,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.primary,
+  },
   cover: {
     borderRadius: 5,
     overflow: "hidden",
