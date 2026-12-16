@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import { useDoubleBackExit } from "../hooks/useDoubleBackExit";
+import FormScroll from "../components/FormScroll";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
@@ -6,12 +8,10 @@ import {
   signInWithEmailAndPassword,
 } from "firebase/auth";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
-  Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -19,7 +19,7 @@ import {
   View,
 } from "react-native";
 import Screen from "../components/Screen";
-import { Colors, serif } from "../constants/Colors";
+import { Colors, fieldStyle } from "../constants/Colors";
 import { useDialog } from "../context/DialogContext";
 import { auth, db, GoogleSignin } from "../firebaseConfig";
 import {
@@ -28,6 +28,7 @@ import {
 } from "../utils/authErrors";
 
 export default function OnboardingScreen() {
+  useDoubleBackExit();
   const { showDialog } = useDialog();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,27 +36,6 @@ export default function OnboardingScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
-
-  useEffect(() => {
-    const showEvent =
-      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hideEvent =
-      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-
-    const showSub = Keyboard.addListener(showEvent, () =>
-      setKeyboardVisible(true),
-    );
-    const hideSub = Keyboard.addListener(hideEvent, () =>
-      setKeyboardVisible(false),
-    );
-
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
-
   const handleAuth = async () => {
     Keyboard.dismiss();
 
@@ -63,7 +43,7 @@ export default function OnboardingScreen() {
       showDialog({
         title: "Almost there",
         message: "Please enter your email and password to continue.",
-        icon: "mail-outline",
+        icon: "email-outline",
       });
       return;
     }
@@ -72,7 +52,7 @@ export default function OnboardingScreen() {
         title: "What's your name?",
         message:
           "Add your first name so we can personalize your reading journey.",
-        icon: "person-outline",
+        icon: "account-outline",
       });
       return;
     }
@@ -97,7 +77,7 @@ export default function OnboardingScreen() {
       showDialog({
         title: isLogin ? "Couldn't sign you in" : "Couldn't create account",
         message: getAuthErrorMessage(error),
-        icon: "alert-circle-outline",
+        icon: "alert-circle",
       });
     } finally {
       setLoading(false);
@@ -114,7 +94,7 @@ export default function OnboardingScreen() {
         title: "Expo Go Mode",
         message:
           "Google Sign-In is disabled while developing in Expo Go. Please use Email/Password to test, or build an APK!",
-        icon: "alert-circle-outline",
+        icon: "alert-circle",
       });
       return;
     }
@@ -132,7 +112,7 @@ export default function OnboardingScreen() {
             title: "Sign-in incomplete",
             message:
               "We couldn't finish connecting your Google account. Please try again.",
-            icon: "alert-circle-outline",
+            icon: "alert-circle",
           });
           return;
         }
@@ -160,33 +140,28 @@ export default function OnboardingScreen() {
         title: "Google sign-in failed",
         // Assuming you have getGoogleSignInErrorMessage defined in your file!
         message: getGoogleSignInErrorMessage(error),
-        icon: "logo-google",
+        icon: "google",
       });
     }
   };
 
   return (
     <Screen style={styles.screen} edges={["top"]}>
-      <ScrollView
+      <FormScroll
         style={styles.flex}
         contentContainerStyle={[
           styles.scrollContent,
-          keyboardVisible
-            ? styles.scrollContentWithKeyboard
-            : styles.scrollContentCentered,
+          styles.scrollContentCentered,
         ]}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        showsVerticalScrollIndicator={false}
-        automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
       >
         <View style={styles.headerContainer}>
-          <Ionicons
-            name="book"
-            size={56}
-            color={Colors.primary}
-            style={{ marginBottom: 16 }}
-          />
+          <View style={styles.logo}>
+            <MaterialCommunityIcons
+              name="book-open-page-variant"
+              size={42}
+              color="white"
+            />
+          </View>
           <Text style={styles.title}>ShelfMind</Text>
           <Text style={styles.subtitle}>
             Your books, notes and favorite lines.
@@ -234,7 +209,7 @@ export default function OnboardingScreen() {
                 showPassword ? "Hide password" : "Show password"
               }
             >
-              <Ionicons
+              <MaterialCommunityIcons
                 name={showPassword ? "eye-off-outline" : "eye-outline"}
                 size={22}
                 color={Colors.textSecondary}
@@ -266,8 +241,8 @@ export default function OnboardingScreen() {
             style={styles.googleButton}
             onPress={handleGoogleSignIn}
           >
-            <Ionicons
-              name="logo-google"
+            <MaterialCommunityIcons
+              name="google"
               size={20}
               color={Colors.textPrimary}
               style={{ marginRight: 12 }}
@@ -290,7 +265,7 @@ export default function OnboardingScreen() {
             </Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
+      </FormScroll>
     </Screen>
   );
 }
@@ -309,33 +284,27 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingBottom: 40,
   },
-  scrollContentWithKeyboard: {
-    justifyContent: "flex-start",
-    paddingTop: 24,
-    paddingBottom: 120,
+  logo: {
+    backgroundColor: Colors.primary,
+    height: 78,
+    width: 78,
+    borderRadius: 25,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
+    boxShadow: "0 6px 16px rgba(206,56,38,.2)",
   },
   headerContainer: { alignItems: "center", marginBottom: 40 },
   title: {
-    fontFamily: serif,
     letterSpacing: -0.7,
-    fontSize: 42,
-    fontWeight: "700",
+    fontSize: 38,
+    fontWeight: "900",
     color: Colors.textPrimary,
     marginBottom: 8,
   },
   subtitle: { fontSize: 16, color: Colors.textSecondary },
   formContainer: { width: "100%" },
-  input: {
-    backgroundColor: Colors.cardBackground,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    height: 56,
-    marginBottom: 16,
-    fontSize: 16,
-    color: Colors.textPrimary,
-  },
+  input: { ...fieldStyle, marginBottom: 16 },
   passwordContainer: {
     position: "relative",
     marginBottom: 16,

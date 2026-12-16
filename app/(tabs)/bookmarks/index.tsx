@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
   FlatList,
@@ -10,7 +10,8 @@ import {
 import Screen from "../../../components/Screen";
 import { Colors, heading, eyebrow } from "../../../constants/Colors";
 import { getBooksForShelf } from "../../../constants/Shelves";
-import { SHELVES, ShelfBooks } from "../../../context/ShelfBooks";
+import { SHELVES } from "../../../constants/ShelfStyles";
+import { ShelfBooks } from "../../../context/ShelfBooks";
 import { useContext } from "react";
 import { BookCover } from "../../../components/LibraryBook";
 export default function ShelvesScreen() {
@@ -43,6 +44,18 @@ export default function ShelvesScreen() {
                 })
               }
             >
+              <View style={styles.shelfHeader}>
+                <MaterialCommunityIcons
+                  name={item.icon}
+                  color={item.iconColor}
+                  size={23}
+                />
+                <MaterialCommunityIcons
+                  name="arrow-top-right"
+                  size={21}
+                  color={item.iconColor}
+                />
+              </View>
               <View style={styles.collection}>
                 {count ? (
                   entries.slice(0, 3).map((book, i) => (
@@ -57,17 +70,20 @@ export default function ShelvesScreen() {
                     </View>
                   ))
                 ) : (
-                  <View
-                    style={[
-                      styles.iconWrapper,
-                      { backgroundColor: `${item.iconColor}20` },
-                    ]}
-                  >
-                    <Ionicons
-                      name={item.icon as any}
-                      size={24}
-                      color={item.iconColor}
-                    />
+                  <View style={styles.emptyStack}>
+                    {[0, 1, 2].map((i) => (
+                      <View
+                        key={i}
+                        style={[
+                          styles.blankBook,
+                          {
+                            backgroundColor: item.iconColor,
+                            opacity: 0.12 + i * 0.05,
+                            transform: [{ rotate: (i - 1) * 8 + "deg" }],
+                          },
+                        ]}
+                      />
+                    ))}
                   </View>
                 )}
               </View>
@@ -96,23 +112,28 @@ const styles = StyleSheet.create({
   shelfCard: {
     width: "48%",
     borderRadius: 20,
-    padding: 20,
+    padding: 16,
     alignItems: "flex-start",
   },
   collection: {
     flexDirection: "row",
     alignItems: "center",
-    height: 76,
-    marginBottom: 12,
+    height: 84,
+    marginBottom: 4,
   },
-  iconWrapper: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: "center",
+  shelfHeader: {
+    width: "100%",
+    flexDirection: "row",
     alignItems: "center",
-    marginBottom: 16,
+    justifyContent: "space-between",
   },
-  shelfName: { fontSize: 18, fontWeight: "bold", marginBottom: 4 },
+  emptyStack: { flexDirection: "row", alignItems: "center", marginLeft: 14 },
+  blankBook: { height: 56, width: 37, borderRadius: 5, marginLeft: -14 },
+  shelfName: {
+    fontSize: 17,
+    letterSpacing: -0.4,
+    fontWeight: "800",
+    marginBottom: 4,
+  },
   shelfCount: { fontSize: 14, fontWeight: "600", opacity: 0.8 },
 });

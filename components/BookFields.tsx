@@ -1,5 +1,5 @@
 import CoverPicker from "./CoverPicker";
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import type { Dispatch, SetStateAction } from "react";
 import {
   ScrollView,
@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Colors, eyebrow } from "../constants/Colors";
+import { Colors, eyebrow, fieldStyle } from "../constants/Colors";
 import { GENRES } from "../constants/Genres";
 import { READING_SHELVES } from "../constants/Shelves";
 import type { BookForm } from "../utils/bookForm";
@@ -106,15 +106,15 @@ export default function BookFields({
         onPress={() => setForm({ ...form, isFavorite: !form.isFavorite })}
       >
         <View style={styles.favoriteLabel}>
-          <Ionicons
+          <MaterialCommunityIcons
             name={form.isFavorite ? "heart" : "heart-outline"}
             size={22}
             color={form.isFavorite ? Colors.primary : Colors.textSecondary}
           />
           <Text style={styles.favoriteText}>Favorite</Text>
         </View>
-        <Ionicons
-          name={form.isFavorite ? "checkbox" : "square-outline"}
+        <MaterialCommunityIcons
+          name={form.isFavorite ? "checkbox-marked" : "checkbox-blank-outline"}
           size={24}
           color={form.isFavorite ? Colors.primary : Colors.textSecondary}
         />
@@ -152,7 +152,7 @@ export default function BookFields({
             accessibilityLabel={star + " out of 5"}
             onPress={() => setForm({ ...form, rating: star })}
           >
-            <Ionicons
+            <MaterialCommunityIcons
               name={star <= form.rating ? "star" : "star-outline"}
               size={32}
               color={Colors.starRating}
@@ -219,17 +219,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginTop: 16,
   },
-  input: {
-    backgroundColor: Colors.cardBackground,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    height: 50,
-    fontSize: 16,
-    color: Colors.textPrimary,
-  },
-  multilineInput: { height: 100, paddingTop: 16 },
+  input: { ...fieldStyle },
+  multilineInput: { minHeight: 112, paddingVertical: 14, lineHeight: 22 },
   starsRow: {
     alignItems: "center",
     flexWrap: "wrap",
@@ -237,13 +228,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    backgroundColor: Colors.inputBackground,
+    backgroundColor: Colors.cardBackground,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 20,
     marginRight: 8,
     borderWidth: 1,
-    borderColor: "transparent",
+    borderColor: Colors.border,
   },
   chipActive: {
     backgroundColor: Colors.primaryLight,

@@ -1,3 +1,4 @@
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -52,12 +53,14 @@ const InitialLayout = () => {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <DialogProvider>
-        <AuthProvider>
-          <StatusBar style="dark" />
-          <InitialLayout />
-        </AuthProvider>
-      </DialogProvider>
+      <KeyboardProvider>
+        <DialogProvider>
+          <AuthProvider>
+            <StatusBar style="dark" />
+            <InitialLayout />
+          </AuthProvider>
+        </DialogProvider>
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

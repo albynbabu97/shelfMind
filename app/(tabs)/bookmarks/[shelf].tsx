@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
   FlatList,
@@ -10,7 +10,8 @@ import {
 import Screen from "../../../components/Screen";
 import { Colors, heading } from "../../../constants/Colors";
 import { getBooksForShelf } from "../../../constants/Shelves";
-import { SHELVES, ShelfBooks } from "../../../context/ShelfBooks";
+import { SHELVES } from "../../../constants/ShelfStyles";
+import { ShelfBooks } from "../../../context/ShelfBooks";
 import { useContext } from "react";
 import { BookRow } from "../../../components/LibraryBook";
 import { useLocalSearchParams, Redirect } from "expo-router";
@@ -34,7 +35,11 @@ export default function ShelfScreen() {
           accessibilityLabel="Back to shelves"
           style={styles.closeCircle}
         >
-          <Ionicons name="arrow-back" size={24} color={shelfConfig.iconColor} />
+          <MaterialCommunityIcons
+            name="arrow-left"
+            size={24}
+            color={shelfConfig.iconColor}
+          />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text
@@ -56,7 +61,11 @@ export default function ShelfScreen() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={() => (
           <View style={styles.emptyState}>
-            <Ionicons name="library-outline" size={48} color={Colors.primary} />
+            <MaterialCommunityIcons
+              name="bookshelf"
+              size={48}
+              color={Colors.primary}
+            />
             <Text style={styles.emptyStateText}>This shelf is empty.</Text>
           </View>
         )}

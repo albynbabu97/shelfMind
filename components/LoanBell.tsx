@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import {
@@ -35,8 +35,8 @@ export default function LoanBell({ books }: { books: Book[] }) {
         onPress={() => setVisible(true)}
         style={styles.icon}
       >
-        <Ionicons
-          name={loans.length ? "notifications" : "notifications-outline"}
+        <MaterialCommunityIcons
+          name={loans.length ? "bell" : "bell-outline"}
           size={23}
           color={Colors.primary}
         />
@@ -65,7 +65,11 @@ export default function LoanBell({ books }: { books: Book[] }) {
               style={styles.icon}
               onPress={() => setVisible(false)}
             >
-              <Ionicons name="close" size={22} color={Colors.ink} />
+              <MaterialCommunityIcons
+                name="close"
+                size={22}
+                color={Colors.ink}
+              />
             </Pressable>
           </View>
           <FlatList
@@ -74,8 +78,8 @@ export default function LoanBell({ books }: { books: Book[] }) {
             contentContainerStyle={styles.list}
             ListEmptyComponent={
               <View style={styles.empty}>
-                <Ionicons
-                  name="library-outline"
+                <MaterialCommunityIcons
+                  name="bookshelf"
                   size={42}
                   color={Colors.primary}
                 />
@@ -116,8 +120,8 @@ export default function LoanBell({ books }: { books: Book[] }) {
                     </Text>
                   )}
                 </View>
-                <Ionicons
-                  name="chevron-forward"
+                <MaterialCommunityIcons
+                  name="chevron-right"
                   size={18}
                   color={Colors.textSecondary}
                 />

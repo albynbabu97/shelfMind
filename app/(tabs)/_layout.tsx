@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import { useKeyboardState } from "react-native-keyboard-controller";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, Tabs } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/build/react-navigation/bottom-tabs";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -7,16 +8,21 @@ import { Colors } from "../../constants/Colors";
 
 const icons: Record<
   string,
-  [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]
+  [
+    keyof typeof MaterialCommunityIcons.glyphMap,
+    keyof typeof MaterialCommunityIcons.glyphMap,
+  ]
 > = {
   index: ["home-outline", "home"],
   explore: ["compass-outline", "compass"],
-  bookmarks: ["library-outline", "library"],
-  profile: ["person-outline", "person"],
+  bookmarks: ["book-multiple-outline", "book-multiple"],
+  profile: ["account-outline", "account"],
 };
 
 function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const { bottom } = useSafeAreaInsets();
+  const keyboardOpen = useKeyboardState((state) => state.isVisible);
+  if (keyboardOpen) return null;
   return (
     <View style={[styles.bar, { bottom: Math.max(bottom, 12) }]}>
       {state.routes.map((route, index) => {
@@ -47,20 +53,20 @@ function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
           >
             {add ? (
               <View style={styles.add}>
-                <Ionicons
-                  name="add"
-                  size={28}
+                <MaterialCommunityIcons
+                  name="plus"
+                  size={30}
                   color="white"
                   style={styles.icon}
                 />
               </View>
             ) : (
               <>
-                <Ionicons
+                <MaterialCommunityIcons
                   name={
                     icons[route.name]?.[active ? 1 : 0] ?? "ellipse-outline"
                   }
-                  size={23}
+                  size={25}
                   color={color}
                   style={styles.icon}
                 />
@@ -100,16 +106,16 @@ const styles = StyleSheet.create({
   bar: {
     position: "absolute",
     alignSelf: "center",
-    width: "90%",
+    width: "93%",
     maxWidth: 580,
     flexDirection: "row",
     minHeight: 68,
-    borderRadius: 32,
+    borderRadius: 26,
     paddingHorizontal: 5,
     backgroundColor: Colors.cardBackground,
     borderWidth: 1,
     borderColor: Colors.border,
-    boxShadow: "0 5px 18px rgba(18,60,53,0.12)",
+    boxShadow: "0 4px 20px rgba(38,26,43,0.14)",
   },
   cell: {
     flex: 1,
@@ -123,14 +129,15 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
     fontSize: 11,
     lineHeight: 14,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   add: {
     width: 46,
     height: 46,
-    borderRadius: 23,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: Colors.primary,
+    boxShadow: "0 4px 9px rgba(206,56,38,.23)",
   },
 });

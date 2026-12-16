@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React, {
   createContext,
   useCallback,
@@ -27,7 +27,7 @@ export type DialogAction = {
 export type DialogOptions = {
   title: string;
   message: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof MaterialCommunityIcons.glyphMap;
   actions?: DialogAction[];
 };
 
@@ -38,9 +38,9 @@ type DialogContextType = {
 
 const DialogContext = createContext<DialogContextType | null>(null);
 
-function getIconColor(icon?: keyof typeof Ionicons.glyphMap) {
-  if (icon === 'alert-circle' || icon === 'warning') return Colors.destructive;
-  if (icon === 'checkmark-circle') return Colors.success;
+function getIconColor(icon?: keyof typeof MaterialCommunityIcons.glyphMap) {
+  if (icon === 'alert-circle' || icon === 'alert') return Colors.destructive;
+  if (icon === 'check-circle') return Colors.success;
   return Colors.primary;
 }
 
@@ -91,7 +91,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
                   { backgroundColor: `${getIconColor(options.icon)}18` },
                 ]}
               >
-                <Ionicons
+                <MaterialCommunityIcons
                   name={options.icon}
                   size={28}
                   color={getIconColor(options.icon)}

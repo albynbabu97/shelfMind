@@ -1,4 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
+import EditButton from "./EditButton";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import {
   deleteField,
   doc,
@@ -16,7 +17,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { Colors, eyebrow } from "../constants/Colors";
+import { Colors, eyebrow, surface, fieldStyle } from "../constants/Colors";
 import { useAuth } from "../context/AuthContext";
 import { useDialog } from "../context/DialogContext";
 import { db } from "../firebaseConfig";
@@ -111,8 +112,8 @@ export default function BookLoan({ id, loan }: { id: string; loan?: Loan }) {
                       setPicker(field);
                     }}
                   >
-                    <Ionicons
-                      name="calendar-outline"
+                    <MaterialCommunityIcons
+                      name="calendar-month"
                       size={19}
                       color={Colors.primary}
                     />
@@ -135,7 +136,7 @@ export default function BookLoan({ id, loan }: { id: string; loan?: Loan }) {
                         setPicker(null);
                       }}
                     >
-                      <Ionicons
+                      <MaterialCommunityIcons
                         name="close-circle-outline"
                         size={22}
                         color={Colors.textSecondary}
@@ -196,18 +197,7 @@ export default function BookLoan({ id, loan }: { id: string; loan?: Loan }) {
                 </Text>
               )}
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Edit loan"
-              style={styles.icon}
-              onPress={() => setDraft(loan)}
-            >
-              <Ionicons
-                name="pencil-outline"
-                size={19}
-                color={Colors.primary}
-              />
-            </Pressable>
+            <EditButton label="Edit loan" onPress={() => setDraft(loan)} />
           </View>
           <Pressable
             style={styles.secondary}
@@ -222,8 +212,8 @@ export default function BookLoan({ id, loan }: { id: string; loan?: Loan }) {
               })
             }
           >
-            <Ionicons
-              name="checkmark-circle-outline"
+            <MaterialCommunityIcons
+              name="check-circle"
               size={20}
               color={Colors.primary}
             />
@@ -237,10 +227,18 @@ export default function BookLoan({ id, loan }: { id: string; loan?: Loan }) {
           onPress={() => setDraft({ borrower: "", lentOn: localDay() })}
         >
           <View style={styles.icon}>
-            <Ionicons name="people-outline" size={22} color={Colors.primary} />
+            <MaterialCommunityIcons
+              name="account-multiple"
+              size={22}
+              color={Colors.primary}
+            />
           </View>
           <Text style={[styles.action, { flex: 1 }]}>Lend book</Text>
-          <Ionicons name="chevron-forward" size={18} color={Colors.primary} />
+          <MaterialCommunityIcons
+            name="chevron-right"
+            size={18}
+            color={Colors.primary}
+          />
         </Pressable>
       )}
       {!!error && (
@@ -265,13 +263,10 @@ const button = {
 };
 const styles = StyleSheet.create({
   card: {
-    marginHorizontal: 24,
-    marginBottom: 24,
+    ...surface,
+    marginHorizontal: 20,
+    marginBottom: 14,
     padding: 16,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.cardBackground,
     gap: 12,
   },
   row: {
@@ -288,14 +283,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  input: {
-    minHeight: 48,
-    paddingHorizontal: 12,
-    color: Colors.textPrimary,
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
-    fontSize: 16,
-  },
+  input: { ...fieldStyle },
   date: {
     flex: 1,
     minHeight: 48,
