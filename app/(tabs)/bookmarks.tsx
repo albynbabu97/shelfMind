@@ -1,24 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { BookRow, BookCover } from "../../components/LibraryBook";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import Screen from "../../components/Screen";
-import { Colors } from "../../constants/Colors";
-import {
-  getBookShelf,
-  getBooksForShelf,
-  getShelfCount,
-  isBookFavorite,
-} from "../../constants/Shelves";
+import { Colors, heading, eyebrow } from "../../constants/Colors";
+import { getBooksForShelf } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../firebaseConfig";
 
@@ -26,32 +20,32 @@ import { db } from "../../firebaseConfig";
 const SHELVES = [
   {
     name: "Reading",
-    bgColor: "#e3f2fd",
-    iconColor: "#0284c7",
+    bgColor: "#DFEBF1",
+    iconColor: "#284D62",
     icon: "book",
   },
   {
     name: "Completed",
-    bgColor: "#e8f5e9",
-    iconColor: "#166534",
+    bgColor: "#DDEFE6",
+    iconColor: "#165946",
     icon: "checkmark-circle",
   },
   {
     name: "Want to Read",
-    bgColor: "#fff3e0",
-    iconColor: "#ea580c",
+    bgColor: "#F6E7CF",
+    iconColor: "#774519",
     icon: "bookmark",
   },
   {
     name: "Favorites",
-    bgColor: "#fce4ec",
-    iconColor: "#be185d",
+    bgColor: "#F4DFDA",
+    iconColor: "#873F41",
     icon: "heart",
   },
   {
     name: "DNF",
-    bgColor: "#f5f5f5",
-    iconColor: "#525252",
+    bgColor: "#E8E4ED",
+    iconColor: "#5D4669",
     icon: "close-circle",
   },
 ];
@@ -92,10 +86,6 @@ export default function ShelvesScreen() {
     return () => unsubscribe();
   }, [user]);
 
-  // Helper to count books per shelf (Favorites uses isFavorite flag)
-  const getShelfBookCount = (shelfName: string) =>
-    getShelfCount(books, shelfName);
-
   if (loading) {
     return (
       <Screen style={styles.centerContainer}>
@@ -121,7 +111,7 @@ export default function ShelvesScreen() {
             <Text
               style={[styles.drillDownTitle, { color: shelfConfig?.iconColor }]}
             >
-              {selectedShelf}
+              {selectedShelf === "DNF" ? "Did not finish" : selectedShelf}
             </Text>
             <Text style={{ color: shelfConfig?.iconColor, fontWeight: "bold" }}>
               {shelfBooks.length} {shelfBooks.length === 1 ? "Book" : "Books"}
@@ -146,57 +136,12 @@ export default function ShelvesScreen() {
               <Ionicons
                 name="library-outline"
                 size={48}
-                color={Colors.inputBackground}
+                color={Colors.primary}
               />
               <Text style={styles.emptyStateText}>This shelf is empty.</Text>
             </View>
           )}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.listCard}
-              onPress={() => router.push(`/book/${item.id}`)}
-            >
-              <Image
-                source={{
-                  uri:
-                    item.coverImage ||
-                    "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=200",
-                }}
-                style={styles.listCover}
-              />
-              <View style={styles.listInfo}>
-                <Text style={styles.bookTitle} numberOfLines={1}>
-                  {item.title}
-                </Text>
-                <Text style={styles.bookAuthor} numberOfLines={1}>
-                  {item.author}
-                </Text>
-                <View style={styles.tagsRow}>
-                  <View style={styles.shelfTag}>
-                    <Text style={styles.shelfTagText}>
-                      {getBookShelf(item)}
-                    </Text>
-                  </View>
-                  {isBookFavorite(item) && (
-                    <View style={styles.favoriteTag}>
-                      <Ionicons name="heart" size={14} color="#be185d" />
-                    </View>
-                  )}
-                  {item.rating > 0 && (
-                    <View style={styles.ratingTag}>
-                      <Text style={styles.ratingTagText}>{item.rating}</Text>
-                      <Ionicons
-                        name="star"
-                        size={12}
-                        color={Colors.starRating}
-                        style={{ marginLeft: 2 }}
-                      />
-                    </View>
-                  )}
-                </View>
-              </View>
-            </TouchableOpacity>
-          )}
+          renderItem={({ item }) => <BookRow book={item} />}
         />
       </Screen>
     );
@@ -206,7 +151,8 @@ export default function ShelvesScreen() {
   return (
     <Screen style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>My Shelves</Text>
+        <Text style={eyebrow}>Your library</Text>
+        <Text style={styles.headerTitle}>Shelves</Text>
       </View>
 
       <FlatList
@@ -217,26 +163,43 @@ export default function ShelvesScreen() {
         columnWrapperStyle={styles.gridRow}
         keyExtractor={(item) => item.name}
         renderItem={({ item }) => {
-          const count = getShelfBookCount(item.name);
+          const entries = getBooksForShelf(books, item.name);
+          const count = entries.length;
           return (
             <TouchableOpacity
               style={[styles.shelfCard, { backgroundColor: item.bgColor }]}
               onPress={() => setSelectedShelf(item.name)}
             >
-              <View
-                style={[
-                  styles.iconWrapper,
-                  { backgroundColor: `${item.iconColor}20` },
-                ]}
-              >
-                <Ionicons
-                  name={item.icon as any}
-                  size={24}
-                  color={item.iconColor}
-                />
+              <View style={styles.collection}>
+                {count ? (
+                  entries.slice(0, 3).map((book, i) => (
+                    <View
+                      key={book.id}
+                      style={{
+                        marginLeft: i ? -17 : 0,
+                        transform: [{ rotate: (i - 1) * 5 + "deg" }],
+                      }}
+                    >
+                      <BookCover book={book} width={41} />
+                    </View>
+                  ))
+                ) : (
+                  <View
+                    style={[
+                      styles.iconWrapper,
+                      { backgroundColor: `${item.iconColor}20` },
+                    ]}
+                  >
+                    <Ionicons
+                      name={item.icon as any}
+                      size={24}
+                      color={item.iconColor}
+                    />
+                  </View>
+                )}
               </View>
               <Text style={[styles.shelfName, { color: item.iconColor }]}>
-                {item.name}
+                {item.name === "DNF" ? "Did not finish" : item.name}
               </Text>
               <Text style={[styles.shelfCount, { color: item.iconColor }]}>
                 {count} {count === 1 ? "Book" : "Books"}
@@ -260,15 +223,21 @@ const styles = StyleSheet.create({
   },
 
   header: { paddingHorizontal: 24, marginBottom: 24 },
-  headerTitle: { fontSize: 24, fontWeight: "700", color: Colors.textPrimary },
+  headerTitle: heading,
 
-  gridContent: { paddingHorizontal: 16, paddingBottom: 100 },
+  gridContent: { paddingHorizontal: 16, paddingBottom: 126 },
   gridRow: { justifyContent: "space-between", marginBottom: 16 },
   shelfCard: {
     width: "48%",
     borderRadius: 20,
     padding: 20,
     alignItems: "flex-start",
+  },
+  collection: {
+    flexDirection: "row",
+    alignItems: "center",
+    height: 76,
+    marginBottom: 12,
   },
   iconWrapper: {
     width: 48,
@@ -301,80 +270,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  listContent: { paddingHorizontal: 24, paddingBottom: 60 },
-  listCard: {
-    flexDirection: "row",
-    backgroundColor: Colors.cardBackground,
-    borderRadius: 16,
-    padding: 12,
-    marginBottom: 16,
-    alignItems: "center",
-    elevation: 3,
-  },
-  listCover: {
-    width: 80,
-    height: 110,
-    borderRadius: 8,
-    marginRight: 16,
-    backgroundColor: Colors.inputBackground,
-    boxShadow: "0 0 10px 0 rgba(0, 0, 0, 0.1)",
-  },
-  listInfo: { flex: 1, justifyContent: "center" },
-  bookTitle: { fontSize: 16, fontWeight: "600", color: Colors.textPrimary },
-  bookAuthor: { fontSize: 14, color: Colors.textSecondary, marginTop: 2 },
-  ratingTag: {
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#fef3c7",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginTop: 8,
-    marginLeft: 8,
-  },
-  ratingTagText: { fontSize: 12, color: "#d97706", fontWeight: "bold" },
-  favoriteTag: {
-    alignSelf: "flex-start",
-    paddingVertical: 6,
-    marginTop: 8,
-    marginLeft: 8,
-    height: 24,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  favoriteTagText: { fontSize: 12, color: "#be185d", fontWeight: "bold" },
-  shelfTag: {
-    alignSelf: "flex-start",
-    backgroundColor: Colors.primaryLight,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginTop: 8,
-  },
-  shelfTagText: { fontSize: 12, color: Colors.primary, fontWeight: "bold" },
-  tagsRow: { flexDirection: "row", alignItems: "center", marginTop: 8 },
+  listContent: { paddingHorizontal: 24, paddingBottom: 126 },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 60,
   },
   emptyStateText: { color: Colors.textSecondary, marginTop: 16, fontSize: 16 },
-
-  fab: {
-    position: "absolute",
-    bottom: 24,
-    right: 24,
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: Colors.primary,
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
-  },
 });

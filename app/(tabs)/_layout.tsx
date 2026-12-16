@@ -10,18 +10,27 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Colors } from "../../constants/Colors";
 
 const TAB_BAR_WIDTH_RATIO = 0.9;
 
 function FloatingTabBar(props: BottomTabBarProps) {
   const { width } = useWindowDimensions();
-  const tabBarWidth = width * TAB_BAR_WIDTH_RATIO;
+  const { bottom } = useSafeAreaInsets();
+  const tabBarWidth = Math.min(580, width * TAB_BAR_WIDTH_RATIO);
 
   return (
-    <View style={styles.tabBarOuter}>
+    <View
+      pointerEvents="box-none"
+      style={[styles.tabBarOuter, { bottom: Math.max(bottom, 12) }]}
+    >
       <View style={[styles.tabBarInner, { width: tabBarWidth }]}>
-        <BottomTabBar {...props} style={styles.tabBar} />
+        <BottomTabBar
+          {...props}
+          insets={{ ...props.insets, bottom: 0 }}
+          style={styles.tabBar}
+        />
       </View>
     </View>
   );
@@ -37,7 +46,7 @@ export default function TabLayout() {
         tabBarInactiveTintColor: Colors.textSecondary,
         tabBarShowLabel: true,
         tabBarLabelStyle: {
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: "600",
           paddingBottom: 6,
         },
@@ -85,6 +94,8 @@ export default function TabLayout() {
           tabBarButton: () => (
             <View style={styles.centerButtonWrapper}>
               <TouchableOpacity
+                accessibilityLabel="Add book"
+                accessibilityRole="button"
                 style={styles.centerButton}
                 onPress={() => router.push("/add-book")}
                 activeOpacity={0.8}
@@ -130,23 +141,26 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   tabBarOuter: {
     position: "absolute",
-    bottom: 24,
+
     left: 0,
     right: 0,
     alignItems: "center",
   },
   tabBarInner: {
-    borderRadius: 28,
+    borderRadius: 30,
+    backgroundColor: Colors.cardBackground,
+    borderWidth: 1,
+    borderColor: Colors.border,
     overflow: "hidden",
-    elevation: 8,
+    elevation: 4,
     shadowColor: "#000",
     shadowOpacity: 0.1,
     shadowOffset: { width: 0, height: 8 },
     shadowRadius: 20,
   },
   tabBar: {
-    backgroundColor: "#ffffff",
-    height: 56,
+    backgroundColor: Colors.cardBackground,
+    height: 66,
     borderTopWidth: 0,
     borderTopColor: "transparent",
   },
@@ -154,19 +168,18 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    paddingTop: 20,
   },
   centerButton: {
-    width: 56,
-    height: 40,
-    borderRadius: 20,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: Colors.primary,
     justifyContent: "center",
     alignItems: "center",
     shadowColor: Colors.primary,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.15,
     shadowRadius: 8,
-    elevation: 8,
+    elevation: 4,
   },
 });

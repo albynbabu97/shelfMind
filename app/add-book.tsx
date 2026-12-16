@@ -18,7 +18,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Screen from "../components/Screen";
-import { Colors } from "../constants/Colors";
+import { Colors, serif } from "../constants/Colors";
 import { useAuth } from "../context/AuthContext";
 import { useDialog } from "../context/DialogContext";
 import { db } from "../firebaseConfig";
@@ -264,7 +264,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 24,
   },
-  title: { fontSize: 24, fontWeight: "700", color: Colors.textPrimary },
+  title: {
+    fontFamily: serif,
+    letterSpacing: -0.7,
+    fontSize: 24,
+    fontWeight: "700",
+    color: Colors.textPrimary,
+  },
   closeButton: {
     width: 40,
     height: 40,
@@ -281,8 +287,10 @@ const styles = StyleSheet.create({
   },
   isbnInput: {
     flex: 1,
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
+    backgroundColor: Colors.cardBackground,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 14,
     paddingHorizontal: 16,
     height: 50,
     fontSize: 16,

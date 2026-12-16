@@ -6,7 +6,6 @@ import { deleteDoc, doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   ScrollView,
   Share,
   StyleSheet,
@@ -16,7 +15,8 @@ import {
   View,
 } from "react-native";
 import Screen from "../../components/Screen";
-import { Colors } from "../../constants/Colors";
+import { BookCover } from "../../components/LibraryBook";
+import { Colors, heading, serif } from "../../constants/Colors";
 import { isBookFavorite } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { useDialog } from "../../context/DialogContext";
@@ -314,14 +314,9 @@ export default function BookDetailScreen() {
         </View>
 
         <View style={styles.coverContainer}>
-          <Image
-            source={{
-              uri:
-                book.coverImage ||
-                "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=200",
-            }}
-            style={styles.largeCover}
-          />
+          <View style={{ marginBottom: 22 }}>
+            <BookCover book={book} width={156} />
+          </View>
           <Text style={styles.bookTitle}>{book.title}</Text>
           <Text style={styles.bookAuthor}>{book.author}</Text>
           <View style={styles.tagsRow}>
@@ -467,8 +462,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 24,
   },
-  viewHeader: { paddingHorizontal: 24, zIndex: 10 },
-  headerTitle: { fontSize: 18, fontWeight: "bold" },
+  viewHeader: { paddingTop: 10, paddingHorizontal: 24, zIndex: 10 },
+  headerTitle: { ...heading, fontSize: 23 },
   headerButton: { fontSize: 16, color: Colors.textSecondary },
   iconCircle: {
     width: 40,
@@ -484,7 +479,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 250,
-    backgroundColor: Colors.inputBackground,
+    backgroundColor: Colors.primaryLight,
     borderBottomLeftRadius: 40,
     borderBottomRightRadius: 40,
   },
@@ -493,27 +488,15 @@ const styles = StyleSheet.create({
     marginTop: 20,
     paddingHorizontal: 24,
   },
-  largeCover: {
-    width: 160,
-    height: 240,
-    borderRadius: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 8,
-    marginBottom: 16,
-    backgroundColor: Colors.inputBackground,
-  },
-  bookTitle: {
-    fontSize: 26,
-    fontWeight: "900",
-    color: Colors.textPrimary,
-    textAlign: "center",
-    marginBottom: 4,
-  },
+  bookTitle: { ...heading, textAlign: "center", marginBottom: 4 },
   bookAuthor: { fontSize: 16, color: Colors.textSecondary, marginBottom: 16 },
-  tagsRow: { flexDirection: "row", justifyContent: "center", marginBottom: 32 },
+  tagsRow: {
+    flexWrap: "wrap",
+    rowGap: 6,
+    flexDirection: "row",
+    justifyContent: "center",
+    marginBottom: 32,
+  },
   shelfTag: {
     backgroundColor: Colors.primaryLight,
     paddingHorizontal: 12,
@@ -603,6 +586,7 @@ const styles = StyleSheet.create({
   },
   quoteIcon: { position: "absolute", top: 12, left: 12, opacity: 0.5 },
   quoteText: {
+    fontFamily: serif,
     fontSize: 16,
     fontStyle: "italic",
     color: Colors.primary,
