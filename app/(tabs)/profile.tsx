@@ -12,7 +12,7 @@ import {
   View,
 } from "react-native";
 import Screen from "../../components/Screen";
-import { Colors } from "../../constants/Colors";
+import { Colors, heading } from "../../constants/Colors";
 import { getBookShelf } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { useDialog } from "../../context/DialogContext";
@@ -198,7 +198,7 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingBottom: 124 }]}
         showsVerticalScrollIndicator={false}
       >
         {/* Edit Button */}
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   avatarText: { fontSize: 40, fontWeight: "bold", color: Colors.primary },
   avatarEditContainer: { alignItems: "center", marginBottom: 24 },
   name: {
-    fontSize: 24,
+    ...heading,
     fontWeight: "bold",
     color: Colors.textPrimary,
     marginBottom: 4,
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
   email: { fontSize: 14, color: Colors.textSecondary },
 
   goalCard: {
-    backgroundColor: Colors.cardBackground,
+    backgroundColor: Colors.ink,
     borderRadius: 16,
     padding: 20,
     marginBottom: 32,
@@ -334,22 +334,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 16,
   },
-  cardTitle: { fontSize: 18, fontWeight: "bold", color: Colors.textPrimary },
-  progressPercent: { fontSize: 24, fontWeight: "900", color: Colors.primary },
+  cardTitle: { fontSize: 18, fontWeight: "bold", color: Colors.background },
+  progressPercent: { fontSize: 24, fontWeight: "700", color: Colors.gold },
   progressTrack: {
     height: 10,
-    backgroundColor: Colors.inputBackground,
+    backgroundColor: "#40645E",
     borderRadius: 5,
     marginBottom: 12,
   },
   progressFill: {
     height: 10,
-    backgroundColor: Colors.success,
+    backgroundColor: Colors.gold,
     borderRadius: 5,
   },
   goalSubtext: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    color: Colors.primaryLight,
     textAlign: "center",
     fontWeight: "600",
   },

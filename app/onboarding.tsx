@@ -19,7 +19,7 @@ import {
   View,
 } from "react-native";
 import Screen from "../components/Screen";
-import { Colors } from "../constants/Colors";
+import { Colors, serif } from "../constants/Colors";
 import { useDialog } from "../context/DialogContext";
 import { auth, db, GoogleSignin } from "../firebaseConfig";
 import {
@@ -188,7 +188,9 @@ export default function OnboardingScreen() {
             style={{ marginBottom: 16 }}
           />
           <Text style={styles.title}>ShelfMind</Text>
-          <Text style={styles.subtitle}>Your personal reading companion</Text>
+          <Text style={styles.subtitle}>
+            Your books, notes and favorite lines.
+          </Text>
         </View>
 
         <View style={styles.formContainer}>
@@ -314,7 +316,9 @@ const styles = StyleSheet.create({
   },
   headerContainer: { alignItems: "center", marginBottom: 40 },
   title: {
-    fontSize: 36,
+    fontFamily: serif,
+    letterSpacing: -0.7,
+    fontSize: 42,
     fontWeight: "700",
     color: Colors.textPrimary,
     marginBottom: 8,
@@ -322,8 +326,10 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 16, color: Colors.textSecondary },
   formContainer: { width: "100%" },
   input: {
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
+    backgroundColor: Colors.cardBackground,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 14,
     paddingHorizontal: 16,
     height: 56,
     marginBottom: 16,

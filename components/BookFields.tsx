@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Colors } from "../constants/Colors";
+import { Colors, eyebrow } from "../constants/Colors";
 import { GENRES } from "../constants/Genres";
 import { READING_SHELVES } from "../constants/Shelves";
 import type { BookForm } from "../utils/bookForm";
@@ -22,6 +22,7 @@ export default function BookFields({ form, setForm }: Props) {
   const finished = form.shelf === "Completed" && Number(form.pageCount) > 0;
   return (
     <>
+      <Text style={eyebrow}>Book details</Text>
       <Text style={styles.label}>Title *</Text>
       <TextInput
         style={styles.input}
@@ -44,6 +45,7 @@ export default function BookFields({ form, setForm }: Props) {
         value={form.coverImage}
         onChangeText={(coverImage) => setForm({ ...form, coverImage })}
       />
+      <Text style={[eyebrow, { marginTop: 26 }]}>Reading progress</Text>
       <View style={[styles.row, { justifyContent: "space-between" }]}>
         <View style={styles.halfInput}>
           <Text style={styles.label}>Current Page</Text>
@@ -134,6 +136,7 @@ export default function BookFields({ form, setForm }: Props) {
           </TouchableOpacity>
         ))}
       </ScrollView>
+      <Text style={[eyebrow, { marginTop: 26 }]}>Reading journal</Text>
       <Text style={styles.label}>My rating</Text>
       <View style={styles.starsRow}>
         {[1, 2, 3, 4, 5].map((star) => (
@@ -157,7 +160,7 @@ export default function BookFields({ form, setForm }: Props) {
         )}
       </View>
 
-      <Text style={styles.label}>My Review / Notes</Text>
+      <Text style={styles.label}>Review and notes</Text>
       <TextInput
         style={[styles.input, styles.multilineInput]}
         value={form.about}
@@ -166,7 +169,7 @@ export default function BookFields({ form, setForm }: Props) {
         textAlignVertical="top"
       />
 
-      <Text style={styles.label}>Favorite Quotes (put each on a new line)</Text>
+      <Text style={styles.label}>Favorite quotes · one per line</Text>
       <TextInput
         style={[styles.input, styles.multilineInput]}
         value={form.quotes}
@@ -182,8 +185,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
+    backgroundColor: Colors.cardBackground,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 14,
     paddingHorizontal: 16,
     height: 50,
     marginBottom: 16,
@@ -208,8 +213,10 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   input: {
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
+    backgroundColor: Colors.cardBackground,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 14,
     paddingHorizontal: 16,
     height: 50,
     fontSize: 16,

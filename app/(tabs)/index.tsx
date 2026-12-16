@@ -10,8 +10,8 @@ import {
 import { useEffect, useState } from "react";
 import {
   FlatList,
-  Image,
-  ScrollView,
+  useWindowDimensions,
+  ActivityIndicator,
   StyleSheet,
   Text,
   TextInput,
@@ -19,8 +19,9 @@ import {
   View,
 } from "react-native";
 import Screen from "../../components/Screen";
-import { Colors } from "../../constants/Colors";
-import { getBookShelf, isBookFavorite } from "../../constants/Shelves";
+import { BookCover, BookRow } from "../../components/LibraryBook";
+import { Colors, heading, eyebrow, serif } from "../../constants/Colors";
+import { getBookShelf } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../firebaseConfig";
 
@@ -43,6 +44,8 @@ export default function HomeScreen() {
 
   // Real Data States
   const [books, setBooks] = useState<Book[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState({ name: "Reader", yearlyGoal: 12 });
 
   useEffect(() => {
@@ -63,13 +66,21 @@ export default function HomeScreen() {
     // 2. Listen to the User's Library
     const booksRef = collection(db, "users", user.uid, "books");
     const q = query(booksRef, orderBy("createdAt", "desc")); // Show newest books first
-    const unsubBooks = onSnapshot(q, (snapshot) => {
-      const fetchedBooks = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Book[];
-      setBooks(fetchedBooks);
-    });
+    const unsubBooks = onSnapshot(
+      q,
+      (snapshot) => {
+        const fetchedBooks = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        })) as Book[];
+        setBooks(fetchedBooks);
+        setLoading(false);
+      },
+      () => {
+        setLoadFailed(true);
+        setLoading(false);
+      },
+    );
 
     return () => {
       unsubProfile();
@@ -92,301 +103,286 @@ export default function HomeScreen() {
       )
     : books;
 
+  const { width } = useWindowDimensions();
+  const span = Math.min(width - 40, 640);
+
+  const first = profile.name.trim().split(/\s+/)[0] || "Reader";
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* HEADER SECTION */}
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.greeting}>Welcome back, {profile.name}</Text>
-            <Text style={styles.subGreeting}>
-              {completedCount > profile.yearlyGoal
-                ? "You've read more books than your goal!"
-                : `${completedCount} down, ${Math.max(0, profile.yearlyGoal - completedCount)} adventures to go!`}
-            </Text>
-          </View>
-          <TouchableOpacity onPress={() => router.push("/profile")}>
-            <View style={styles.avatarPlaceholder}>
-              <Text
-                style={{
-                  fontSize: 20,
-                  fontWeight: "bold",
-                  color: Colors.primary,
-                }}
-              >
-                {profile.name.charAt(0).toUpperCase()}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        {/* SEARCH BAR */}
-        <View style={styles.searchContainer}>
-          <Ionicons
-            name="search"
-            size={20}
-            color={Colors.textSecondary}
-            style={styles.searchIcon}
-          />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search your library..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholderTextColor={Colors.textSecondary}
-          />
-        </View>
-
-        {/* CURRENTLY READING CAROUSEL */}
-        {!searchQuery && readingBooks.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Currently Reading</Text>
-            <FlatList
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              data={readingBooks}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => {
-                // Calculate progress safely to avoid dividing by zero
-                const progressPercentage =
-                  item.pageCount > 0
-                    ? (item.currentPage / item.pageCount) * 100
-                    : 0;
-
-                return (
-                  <TouchableOpacity
-                    style={styles.carouselCard}
-                    onPress={() => router.push(`/book/${item.id}`)}
-                  >
-                    <Image
-                      source={{
-                        uri:
-                          item.coverImage ||
-                          "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=200",
-                      }}
-                      style={styles.carouselCover}
-                    />
-                    <Text style={styles.bookTitle} numberOfLines={1}>
-                      {item.title}
-                    </Text>
-                    <Text style={styles.bookAuthor} numberOfLines={1}>
-                      {item.author}
-                    </Text>
-                    <View style={styles.progressTrack}>
-                      <View
-                        style={[
-                          styles.progressFill,
-                          { width: `${progressPercentage}%` },
-                        ]}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                );
-              }}
-            />
-          </View>
-        )}
-
-        {/* MY BOOKSHELF LIST */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            {searchQuery ? "Search Results" : "My Bookshelf"} (
-            {displayedBooks.length})
-          </Text>
-
-          {displayedBooks.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Ionicons
-                name="library-outline"
-                size={48}
-                color={Colors.inputBackground}
-              />
-              <Text style={styles.emptyStateText}>
-                No books found. Tap the + to add one!
-              </Text>
-            </View>
-          ) : (
-            displayedBooks.map((book) => (
+      <FlatList
+        data={displayedBooks}
+        keyExtractor={(book) => book.id}
+        renderItem={({ item }) => <BookRow book={item} />}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.page, { width: span }]}
+        ListHeaderComponent={
+          <>
+            <View style={styles.header}>
+              <View style={{ flex: 1 }}>
+                <Text style={eyebrow}>ShelfMind</Text>
+                <Text style={heading} numberOfLines={1}>
+                  Hello, {first}
+                </Text>
+              </View>
               <TouchableOpacity
-                key={book.id}
-                style={styles.listCard}
-                onPress={() => router.push(`/book/${book.id}`)}
+                accessibilityLabel="Open profile"
+                style={styles.avatar}
+                onPress={() => router.push("/profile")}
               >
-                <Image
-                  source={{
-                    uri:
-                      book.coverImage ||
-                      "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=200",
-                  }}
-                  style={styles.listCover}
-                />
-                <View style={styles.listInfo}>
-                  <Text style={styles.bookTitle} numberOfLines={1}>
-                    {book.title}
-                  </Text>
-                  <Text style={styles.bookAuthor} numberOfLines={1}>
-                    {book.author}
-                  </Text>
-                  <View style={styles.tagsRow}>
-                    <View style={styles.shelfTag}>
-                      <Text style={styles.shelfTagText}>
-                        {getBookShelf(book)}
-                      </Text>
-                    </View>
-                    {isBookFavorite(book) && (
-                      <Ionicons
-                        name="heart"
-                        size={14}
-                        color="#be185d"
-                        style={{ marginLeft: 6, paddingTop: 6 }}
-                      />
-                    )}
-                    {book.rating > 0 && (
-                      <View style={styles.ratingTag}>
-                        <Text style={styles.ratingTagText}>{book.rating}</Text>
-                        <Ionicons
-                          name="star"
-                          size={12}
-                          color={Colors.starRating}
-                          style={{ marginLeft: 2 }}
-                        />
-                      </View>
-                    )}
-                  </View>
-                </View>
+                <Text style={styles.initial}>
+                  {first.charAt(0).toUpperCase()}
+                </Text>
               </TouchableOpacity>
-            ))
-          )}
-        </View>
-      </ScrollView>
+            </View>
+            <View style={styles.search}>
+              <Ionicons name="search" size={21} color={Colors.textSecondary} />
+              <TextInput
+                placeholder="Search by title or author"
+                placeholderTextColor={Colors.textSecondary}
+                style={styles.field}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+              />
+              {!!searchQuery && (
+                <TouchableOpacity
+                  accessibilityLabel="Clear search"
+                  hitSlop={10}
+                  onPress={() => setSearchQuery("")}
+                >
+                  <Ionicons
+                    name="close-circle"
+                    size={22}
+                    color={Colors.textSecondary}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+            {!searchQuery && !loading && !loadFailed && (
+              <>
+                {readingBooks.length > 0 && (
+                  <FlatList
+                    horizontal
+                    data={readingBooks}
+                    keyExtractor={(book) => book.id}
+                    showsHorizontalScrollIndicator={false}
+                    snapToInterval={span + 12}
+                    decelerationRate="fast"
+                    contentContainerStyle={{ gap: 12 }}
+                    renderItem={({ item, index }) => {
+                      const page = Math.max(0, item.currentPage || 0);
+                      const percent =
+                        item.pageCount > 0
+                          ? Math.min(
+                              100,
+                              Math.round((page * 100) / item.pageCount),
+                            )
+                          : 0;
+                      return (
+                        <TouchableOpacity
+                          style={[styles.feature, { width: span }]}
+                          onPress={() => router.push(`/book/${item.id}`)}
+                        >
+                          <BookCover
+                            book={item}
+                            width={Math.min(108, span * 0.3)}
+                          />
+                          <View style={{ flex: 1 }}>
+                            <Text style={styles.kicker}>
+                              Now reading
+                              {readingBooks.length > 1
+                                ? ` · ${index + 1}/${readingBooks.length}`
+                                : ""}
+                            </Text>
+                            <Text numberOfLines={2} style={styles.title}>
+                              {item.title}
+                            </Text>
+                            <Text numberOfLines={1} style={styles.author}>
+                              {item.author}
+                            </Text>
+                            {item.pageCount > 0 && (
+                              <View style={styles.track}>
+                                <View
+                                  style={[
+                                    styles.fill,
+                                    { width: `${percent}%` },
+                                  ]}
+                                />
+                              </View>
+                            )}
+                            <Text style={styles.pages}>
+                              Page {page}
+                              {item.pageCount > 0
+                                ? ` of ${item.pageCount}  ·  ${percent}%`
+                                : ""}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    }}
+                  />
+                )}
+                <TouchableOpacity
+                  style={styles.goal}
+                  onPress={() => router.push("/profile")}
+                >
+                  <Ionicons
+                    name="trophy-outline"
+                    size={20}
+                    color={Colors.primary}
+                  />
+                  <Text style={styles.goalText}>Reading goal</Text>
+                  <Text style={styles.count}>
+                    {completedCount} / {profile.yearlyGoal} books
+                  </Text>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={Colors.primary}
+                  />
+                </TouchableOpacity>
+              </>
+            )}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>
+                {searchQuery ? "Search results" : "My library"}
+              </Text>
+              {!loading && (
+                <Text style={styles.count}>{displayedBooks.length}</Text>
+              )}
+            </View>
+          </>
+        }
+        ListEmptyComponent={
+          loading ? (
+            <ActivityIndicator color={Colors.primary} />
+          ) : loadFailed ? (
+            <Text style={styles.hint}>
+              Couldn’t load your library. Check your connection and reopen the
+              app.
+            </Text>
+          ) : (
+            <View style={styles.empty}>
+              <Ionicons
+                name={searchQuery ? "search-outline" : "library-outline"}
+                size={44}
+                color={Colors.primary}
+              />
+              <Text style={styles.sectionTitle}>
+                {searchQuery ? "No matches" : "Start your library"}
+              </Text>
+              <Text style={styles.hint}>
+                {searchQuery
+                  ? "Try another title or author."
+                  : "Scan a barcode or enter a title and author."}
+              </Text>
+              <TouchableOpacity
+                style={styles.action}
+                onPress={() =>
+                  searchQuery ? setSearchQuery("") : router.push("/add-book")
+                }
+              >
+                <Text style={styles.actionLabel}>
+                  {searchQuery ? "Clear search" : "Add your first book"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )
+        }
+      />
     </Screen>
   );
 }
-
-// --- STYLES ---
 const styles = StyleSheet.create({
-  scrollContent: { padding: 24, paddingBottom: 100 },
+  page: { alignSelf: "center", paddingTop: 20, paddingBottom: 128 },
   header: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 24,
+    gap: 12,
+    marginBottom: 18,
   },
-  greeting: { fontSize: 26, fontWeight: "800", color: Colors.textPrimary },
-  subGreeting: {
-    fontSize: 14,
+  avatar: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: Colors.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  initial: {
+    fontFamily: serif,
+    fontSize: 22,
     color: Colors.primary,
-    marginTop: 4,
     fontWeight: "700",
   },
-  avatarPlaceholder: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: Colors.primaryLight,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  searchContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    height: 48,
-    marginBottom: 32,
-  },
-  searchIcon: { marginRight: 8 },
-  searchInput: { flex: 1, fontSize: 16, color: Colors.textPrimary },
-  section: { marginBottom: 32 },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: Colors.textPrimary,
-    marginBottom: 16,
-  },
-  carouselCard: { width: 120, marginRight: 16, elevation: 3 },
-  carouselCover: {
-    width: 120,
-    height: 180,
-    borderRadius: 12,
-    marginBottom: 8,
-    backgroundColor: Colors.inputBackground,
-    boxShadow: "0 0 10px 0 rgba(0, 0, 0, 0.1)",
-    elevation: 3,
-  },
-  bookTitle: { fontSize: 16, fontWeight: "600", color: Colors.textPrimary },
-  bookAuthor: { fontSize: 14, color: Colors.textSecondary, marginTop: 2 },
-  progressTrack: {
-    height: 6,
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 3,
-    marginTop: 8,
-  },
-  progressFill: { height: 6, backgroundColor: Colors.primary, borderRadius: 3 },
-  listCard: {
-    flexDirection: "row",
+  search: {
     backgroundColor: Colors.cardBackground,
-    borderRadius: 16,
-    padding: 12,
-    marginBottom: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    flexDirection: "row",
+    gap: 10,
     alignItems: "center",
-    elevation: 3,
+    paddingHorizontal: 16,
+    marginBottom: 20,
   },
-  listCover: {
-    width: 80,
-    height: 110,
-    borderRadius: 8,
-    marginRight: 16,
-    backgroundColor: Colors.inputBackground,
-    boxShadow: "0 0 10px 0 rgba(0, 0, 0, 0.1)",
-    elevation: 3,
-  },
-  listInfo: { flex: 1, justifyContent: "center" },
-  tagsRow: { flexDirection: "row", alignItems: "center", marginTop: 8 },
-  ratingTag: {
-    marginLeft: 8,
-    display: "flex",
+  field: { flex: 1, fontSize: 16, color: Colors.textPrimary, minHeight: 50 },
+  feature: {
+    backgroundColor: Colors.ink,
+    borderRadius: 23,
+    padding: 18,
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    alignSelf: "flex-start",
-    backgroundColor: "#fef3c7",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginTop: 8,
+    gap: 18,
   },
-  ratingTagText: { fontSize: 12, color: "#d97706", fontWeight: "600" },
-  shelfTag: {
-    alignSelf: "flex-start",
+  kicker: { ...eyebrow, letterSpacing: 0.8, color: Colors.gold, marginBottom: 9 },
+  title: {
+    fontFamily: serif,
+    fontSize: 22,
+    color: Colors.background,
+    fontWeight: "700",
+  },
+  author: { color: "#D6E7DF", fontSize: 14, marginTop: 4 },
+  track: {
+    height: 5,
+    borderRadius: 5,
+    backgroundColor: "#40645E",
+    marginTop: 18,
+  },
+  fill: { height: 5, borderRadius: 5, backgroundColor: Colors.gold },
+  pages: {
+    color: Colors.background,
+    fontSize: 12,
+    marginTop: 8,
+    fontWeight: "600",
+  },
+  goal: {
+    marginTop: 12,
+    borderRadius: 16,
     backgroundColor: Colors.primaryLight,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginTop: 8,
-  },
-  shelfTagText: { fontSize: 12, color: Colors.primary, fontWeight: "600" },
-  emptyState: {
+    padding: 15,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 40,
+    gap: 8,
   },
-  emptyStateText: { color: Colors.textSecondary, marginTop: 16, fontSize: 16 },
-  fab: {
-    position: "absolute",
-    bottom: 24,
-    right: 24,
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+  goalText: { fontWeight: "600", color: Colors.ink, flex: 1 },
+  count: { fontSize: 14, color: Colors.primary, fontWeight: "700" },
+  section: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 25,
+    marginBottom: 4,
+  },
+  sectionTitle: { ...heading, fontSize: 24 },
+  empty: { alignItems: "center", gap: 12, paddingVertical: 30 },
+  hint: { color: Colors.textSecondary, textAlign: "center" },
+  action: {
     backgroundColor: Colors.primary,
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderRadius: 16,
   },
+  actionLabel: { color: "white", fontWeight: "700" },
 });

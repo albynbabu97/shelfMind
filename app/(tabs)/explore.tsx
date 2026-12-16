@@ -1,10 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { BookRow } from "../../components/LibraryBook";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
   FlatList,
-  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -14,33 +13,10 @@ import {
   View,
 } from "react-native";
 import Screen from "../../components/Screen";
-import { Colors } from "../../constants/Colors";
-import { getBookShelf, isBookFavorite } from "../../constants/Shelves";
+import { Colors, heading, eyebrow } from "../../constants/Colors";
+
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../firebaseConfig";
-
-const GENRES = [
-  "Fiction",
-  "Non-Fiction",
-  "Sci-Fi",
-  "Fantasy",
-  "Mystery",
-  "Thriller",
-  "Romance",
-  "Historical",
-  "Biography",
-  "Self-Help",
-  "Business",
-  "Philosophy",
-  "Science",
-  "Poetry",
-  "Classic",
-  "Young Adult",
-  "Horror",
-  "Memoir",
-  "History",
-  "True Crime",
-];
 
 // Define the book structure
 interface Book {
@@ -86,7 +62,9 @@ export default function ExploreScreen() {
     return () => unsubscribe();
   }, [user]);
 
-  // --- FILTERING LOGIC ---
+  const genres = Array.from(
+    new Set(books.map((book) => book.genre?.trim()).filter(Boolean)),
+  ).sort((a, b) => a.localeCompare(b));
   const filteredBooks = books.filter((book) => {
     // 1. Text Search (Title or Author)
     const matchesSearch =
@@ -94,11 +72,10 @@ export default function ExploreScreen() {
       book.author.toLowerCase().includes(searchQuery.toLowerCase());
 
     // 2. Genre Match
-    // If a genre is selected, check if the book's genre string includes it
+
     const matchesGenre =
       selectedGenre === "" ||
-      (book.genre &&
-        book.genre.toLowerCase().includes(selectedGenre.toLowerCase()));
+      (book.genre && book.genre.trim() === selectedGenre);
 
     // 3. Minimum Rating
     const matchesRating = (book.rating || 0) >= minRating;
@@ -117,6 +94,7 @@ export default function ExploreScreen() {
   return (
     <Screen style={styles.container}>
       <View style={styles.header}>
+        <Text style={eyebrow}>Your library</Text>
         <Text style={styles.headerTitle}>Explore</Text>
       </View>
 
@@ -131,7 +109,7 @@ export default function ExploreScreen() {
           />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search title or author..."
+            placeholder="Title or author"
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholderTextColor={Colors.textSecondary}
@@ -230,11 +208,7 @@ export default function ExploreScreen() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={() => (
           <View style={styles.emptyState}>
-            <Ionicons
-              name="search-outline"
-              size={48}
-              color={Colors.inputBackground}
-            />
+            <Ionicons name="search-outline" size={48} color={Colors.primary} />
             <Text style={styles.emptyStateText}>
               No books match your search.
             </Text>
@@ -250,57 +224,16 @@ export default function ExploreScreen() {
             )}
           </View>
         )}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={styles.listCard}
-            onPress={() => router.push(`/book/${item.id}`)}
-          >
-            <Image
-              source={{
-                uri:
-                  item.coverImage ||
-                  "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=200",
-              }}
-              style={styles.listCover}
-            />
-            <View style={styles.listInfo}>
-              <Text style={styles.bookTitle} numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text style={styles.bookAuthor} numberOfLines={1}>
-                {item.author}
-              </Text>
-              <View style={styles.tagsRow}>
-                <View style={styles.shelfTag}>
-                  <Text style={styles.shelfTagText}>{getBookShelf(item)}</Text>
-                </View>
-                {isBookFavorite(item) && (
-                  <Ionicons
-                    name="heart"
-                    size={14}
-                    color="#be185d"
-                    style={{ marginLeft: 6 }}
-                  />
-                )}
-                {item.rating > 0 && (
-                  <View style={styles.ratingTag}>
-                    <Text style={styles.ratingTagText}>{item.rating}</Text>
-                    <Ionicons
-                      name="star"
-                      size={12}
-                      color={Colors.starRating}
-                      style={{ marginLeft: 2 }}
-                    />
-                  </View>
-                )}
-              </View>
-            </View>
-          </TouchableOpacity>
-        )}
+        renderItem={({ item }) => <BookRow book={item} />}
       />
 
       {/* GENRE MODAL (Reused from Book Details) */}
-      <Modal visible={showGenreModal} animationType="slide" transparent={true}>
+      <Modal
+        onRequestClose={() => setShowGenreModal(false)}
+        visible={showGenreModal}
+        animationType="slide"
+        transparent={true}
+      >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeaderRow}>
@@ -321,7 +254,12 @@ export default function ExploreScreen() {
               )}
             </View>
             <ScrollView showsVerticalScrollIndicator={false}>
-              {GENRES.map((g) => (
+              {!genres.length && (
+                <Text style={styles.emptyStateText}>
+                  Add a genre to a book to filter by it.
+                </Text>
+              )}
+              {genres.map((g) => (
                 <TouchableOpacity
                   key={g}
                   style={styles.modalItem}
@@ -368,7 +306,7 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   container: { paddingHorizontal: 0, paddingTop: 24, paddingBottom: 24 },
   header: { paddingHorizontal: 24, marginBottom: 16 },
-  headerTitle: { fontSize: 24, fontWeight: "700", color: Colors.textPrimary },
+  headerTitle: heading,
 
   searchRow: {
     flexDirection: "row",
@@ -380,8 +318,10 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
+    backgroundColor: Colors.cardBackground,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 16,
     paddingHorizontal: 16,
     height: 48,
     marginRight: 12,
@@ -456,46 +396,7 @@ const styles = StyleSheet.create({
   },
   resetButtonText: { color: Colors.textSecondary, fontWeight: "bold" },
 
-  listContent: { paddingHorizontal: 24, paddingBottom: 100 },
-  listCard: {
-    flexDirection: "row",
-    backgroundColor: Colors.cardBackground,
-    borderRadius: 16,
-    padding: 12,
-    marginBottom: 16,
-    alignItems: "center",
-    elevation: 3,
-  },
-  listCover: {
-    width: 80,
-    height: 110,
-    borderRadius: 8,
-    marginRight: 16,
-    backgroundColor: Colors.inputBackground,
-  },
-  listInfo: { flex: 1, justifyContent: "center" },
-  bookTitle: { fontSize: 16, fontWeight: "600", color: Colors.textPrimary },
-  bookAuthor: { fontSize: 14, color: Colors.textSecondary, marginTop: 2 },
-  tagsRow: { flexDirection: "row", alignItems: "center", marginTop: 8 },
-  shelfTag: {
-    alignSelf: "flex-start",
-    backgroundColor: Colors.primaryLight,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginRight: 8,
-  },
-  shelfTagText: { fontSize: 12, color: Colors.primary, fontWeight: "600" },
-  ratingTag: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#fef3c7",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  ratingTagText: { fontSize: 12, color: "#d97706", fontWeight: "bold" },
-
+  listContent: { paddingHorizontal: 24, paddingBottom: 126 },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
