@@ -1,4 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
+import EditButton from "../../components/EditButton";
+import FormScroll from "../../components/FormScroll";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { signOut } from "firebase/auth";
 import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
@@ -12,7 +14,7 @@ import {
   View,
 } from "react-native";
 import Screen from "../../components/Screen";
-import { Colors, heading } from "../../constants/Colors";
+import { Colors, heading, fieldStyle } from "../../constants/Colors";
 import { getBookShelf } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { useDialog } from "../../context/DialogContext";
@@ -83,7 +85,7 @@ export default function ProfileScreen() {
       showDialog({
         title: "Name required",
         message: "Please enter your name before saving.",
-        icon: "person-outline",
+        icon: "account-outline",
       });
       return;
     }
@@ -103,7 +105,7 @@ export default function ProfileScreen() {
           error,
           "We couldn't update your profile. Please try again.",
         ),
-        icon: "alert-circle-outline",
+        icon: "alert-circle",
       });
     } finally {
       setIsSaving(false);
@@ -114,7 +116,7 @@ export default function ProfileScreen() {
     showDialog({
       title: "Sign out?",
       message: "You can sign back in anytime to pick up where you left off.",
-      icon: "log-out-outline",
+      icon: "logout",
       actions: [
         { label: "Stay", style: "cancel" },
         {
@@ -143,53 +145,57 @@ export default function ProfileScreen() {
   // --- RENDER EDIT MODE ---
   if (isEditing) {
     return (
-      <Screen style={styles.container}>
-        <View style={styles.headerRow}>
-          <TouchableOpacity onPress={() => setIsEditing(false)}>
-            <Text style={styles.headerButton}>Cancel</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Edit Profile</Text>
-          <TouchableOpacity onPress={handleSaveProfile} disabled={isSaving}>
-            {isSaving ? (
-              <ActivityIndicator size="small" color={Colors.primary} />
-            ) : (
-              <Text
-                style={[
-                  styles.headerButton,
-                  { color: Colors.primary, fontWeight: "bold" },
-                ]}
-              >
-                Save
-              </Text>
-            )}
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.avatarEditContainer}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {editName ? editName.charAt(0).toUpperCase() : "?"}
-            </Text>
+      <Screen>
+        <FormScroll
+          contentContainerStyle={[styles.container, { paddingBottom: 128 }]}
+        >
+          <View style={styles.headerRow}>
+            <TouchableOpacity onPress={() => setIsEditing(false)}>
+              <Text style={styles.headerButton}>Cancel</Text>
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Edit Profile</Text>
+            <TouchableOpacity onPress={handleSaveProfile} disabled={isSaving}>
+              {isSaving ? (
+                <ActivityIndicator size="small" color={Colors.primary} />
+              ) : (
+                <Text
+                  style={[
+                    styles.headerButton,
+                    { color: Colors.primary, fontWeight: "bold" },
+                  ]}
+                >
+                  Save
+                </Text>
+              )}
+            </TouchableOpacity>
           </View>
-        </View>
 
-        <Text style={styles.label}>Display Name</Text>
-        <TextInput
-          style={styles.input}
-          value={editName}
-          maxLength={7}
-          onChangeText={setEditName}
-          placeholderTextColor={Colors.textSecondary}
-        />
+          <View style={styles.avatarEditContainer}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {editName ? editName.charAt(0).toUpperCase() : "?"}
+              </Text>
+            </View>
+          </View>
 
-        <Text style={styles.label}>Yearly Reading Goal</Text>
-        <TextInput
-          style={styles.input}
-          value={editGoal}
-          onChangeText={setEditGoal}
-          keyboardType="numeric"
-          placeholderTextColor={Colors.textSecondary}
-        />
+          <Text style={styles.label}>Display Name</Text>
+          <TextInput
+            style={styles.input}
+            value={editName}
+            maxLength={7}
+            onChangeText={setEditName}
+            placeholderTextColor={Colors.textSecondary}
+          />
+
+          <Text style={styles.label}>Yearly Reading Goal</Text>
+          <TextInput
+            style={styles.input}
+            value={editGoal}
+            onChangeText={setEditGoal}
+            keyboardType="numeric"
+            placeholderTextColor={Colors.textSecondary}
+          />
+        </FormScroll>
       </Screen>
     );
   }
@@ -201,21 +207,10 @@ export default function ProfileScreen() {
         contentContainerStyle={[styles.container, { paddingBottom: 124 }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Edit Button */}
-        <View style={{ alignItems: "flex-end", marginBottom: 16 }}>
-          <TouchableOpacity onPress={() => setIsEditing(true)}>
-            <Text
-              style={{
-                color: Colors.primary,
-                fontWeight: "bold",
-                fontSize: 16,
-              }}
-            >
-              Edit
-            </Text>
-          </TouchableOpacity>
+        <View style={styles.headerRow}>
+          <Text style={heading}>Profile</Text>
+          <EditButton label="Edit profile" onPress={() => setIsEditing(true)} />
         </View>
-
         {/* HEADER: Avatar and Info */}
         <View style={styles.header}>
           <View style={styles.avatar}>
@@ -251,8 +246,8 @@ export default function ProfileScreen() {
         <Text style={styles.sectionTitle}>Account</Text>
         <View style={styles.menuContainer}>
           <View style={styles.menuItem}>
-            <Ionicons
-              name="cloud-done-outline"
+            <MaterialCommunityIcons
+              name="cloud-check-outline"
               size={24}
               color={Colors.textPrimary}
             />
@@ -261,8 +256,8 @@ export default function ProfileScreen() {
           </View>
 
           <TouchableOpacity style={styles.menuItem} onPress={handleSignOut}>
-            <Ionicons
-              name="log-out-outline"
+            <MaterialCommunityIcons
+              name="logout"
               size={24}
               color={Colors.destructive}
             />
@@ -319,7 +314,7 @@ const styles = StyleSheet.create({
 
   goalCard: {
     backgroundColor: Colors.ink,
-    borderRadius: 16,
+    borderRadius: 22,
     padding: 20,
     marginBottom: 32,
     shadowColor: "#000",
@@ -349,7 +344,7 @@ const styles = StyleSheet.create({
   },
   goalSubtext: {
     fontSize: 14,
-    color: Colors.primaryLight,
+    color: Colors.mint,
     textAlign: "center",
     fontWeight: "600",
   },
@@ -392,13 +387,5 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginTop: 16,
   },
-  input: {
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    height: 50,
-    fontSize: 16,
-    color: Colors.textPrimary,
-    marginBottom: 16,
-  },
+  input: { ...fieldStyle, marginBottom: 16 },
 });

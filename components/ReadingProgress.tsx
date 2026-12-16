@@ -1,7 +1,7 @@
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Colors, eyebrow, heading } from "../constants/Colors";
+import { Colors, eyebrow, heading, surface } from "../constants/Colors";
 import { getBookShelf } from "../constants/Shelves";
 import { readingProgress } from "../utils/reading";
 
@@ -59,13 +59,13 @@ export default function ReadingProgress({ book }: Props) {
             accessibilityState={{ expanded }}
             onPress={() => setExpanded(!expanded)}
           >
-            <Ionicons
-              name="calendar-outline"
+            <MaterialCommunityIcons
+              name="calendar-month"
               size={18}
               color={Colors.primary}
             />
             <Text style={styles.toggleText}>Plan your reading</Text>
-            <Ionicons
+            <MaterialCommunityIcons
               name={expanded ? "chevron-up" : "chevron-down"}
               size={17}
               color={Colors.primary}
@@ -105,13 +105,10 @@ export default function ReadingProgress({ book }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    marginHorizontal: 24,
-    marginBottom: 26,
+    ...surface,
+    marginHorizontal: 20,
+    marginBottom: 24,
     padding: 18,
-    borderRadius: 22,
-    backgroundColor: Colors.cardBackground,
-    borderWidth: 1,
-    borderColor: Colors.border,
     gap: 12,
   },
   row: {

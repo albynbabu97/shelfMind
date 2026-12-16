@@ -1,15 +1,16 @@
+import EditButton from "../../components/EditButton";
+import FormScroll from "../../components/FormScroll";
 import BookLoan from "../../components/BookLoan";
 import ReadingProgress from "../../components/ReadingProgress";
 import { shareText } from "../../utils/reading";
 import BookFields from "../../components/BookFields";
 import { emptyBook, prepareBook } from "../../utils/bookForm";
-import { FontAwesome, Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { deleteDoc, doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  ScrollView,
   Share,
   StyleSheet,
   Text,
@@ -18,8 +19,8 @@ import {
   View,
 } from "react-native";
 import Screen from "../../components/Screen";
-import { BookCover } from "../../components/LibraryBook";
-import { Colors, heading, serif } from "../../constants/Colors";
+import { BookCover, ShelfBadge } from "../../components/LibraryBook";
+import { Colors, heading, serif, fieldStyle } from "../../constants/Colors";
 import { isBookFavorite } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { useDialog } from "../../context/DialogContext";
@@ -65,7 +66,7 @@ export default function BookDetailScreen() {
         showDialog({
           title: "Book not found",
           message: "This book may have been removed from your library.",
-          icon: "book-outline",
+          icon: "book-open-variant",
           actions: [{ label: "Go Back", onPress: () => router.back() }],
         });
       }
@@ -86,7 +87,7 @@ export default function BookDetailScreen() {
           error,
           "We couldn't share this book right now. Please try again.",
         ),
-        icon: "share-outline",
+        icon: "share-variant",
       });
     }
   };
@@ -98,7 +99,7 @@ export default function BookDetailScreen() {
       showDialog({
         title: "Check book details",
         message: result.error,
-        icon: "alert-circle-outline",
+        icon: "alert-circle",
       });
       return;
     }
@@ -116,7 +117,7 @@ export default function BookDetailScreen() {
           error,
           "We couldn't update this book. Please try again.",
         ),
-        icon: "alert-circle-outline",
+        icon: "alert-circle",
       });
     } finally {
       setIsSaving(false);
@@ -148,7 +149,7 @@ export default function BookDetailScreen() {
     showDialog({
       title: "Remove this book?",
       message: `"${book.title}" will be permanently removed from your library.`,
-      icon: "trash-outline",
+      icon: "delete-outline",
       actions: [
         { label: "Keep", style: "cancel" },
         {
@@ -166,7 +167,7 @@ export default function BookDetailScreen() {
                   error,
                   "We couldn't remove this book. Please try again.",
                 ),
-                icon: "alert-circle-outline",
+                icon: "alert-circle",
               });
             }
           },
@@ -186,11 +187,7 @@ export default function BookDetailScreen() {
   if (isEditing) {
     return (
       <Screen>
-        <ScrollView
-          style={styles.container}
-          automaticallyAdjustKeyboardInsets
-          keyboardShouldPersistTaps="handled"
-        >
+        <FormScroll style={styles.container}>
           <View style={styles.header}>
             <TouchableOpacity onPress={() => setIsEditing(false)}>
               <Text style={styles.headerButton}>Cancel</Text>
@@ -229,15 +226,15 @@ export default function BookDetailScreen() {
             setForm={setForm}
           />
           <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
-            <Ionicons
-              name="trash-outline"
+            <MaterialCommunityIcons
+              name="delete-outline"
               size={20}
               color={Colors.destructive}
             />
             <Text style={styles.deleteText}>Delete Book</Text>
           </TouchableOpacity>
           <View style={{ height: 40 }} />
-        </ScrollView>
+        </FormScroll>
       </Screen>
     );
   }
@@ -250,25 +247,30 @@ export default function BookDetailScreen() {
   return (
     <Screen>
       <View style={styles.decorativeBg} />
-      <ScrollView
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 60 }}
-        showsVerticalScrollIndicator={false}
-      >
+      <FormScroll contentContainerStyle={{ paddingBottom: 60 }}>
         <View style={[styles.header, styles.viewHeader]}>
           <TouchableOpacity
+            accessibilityLabel="Back"
             onPress={() => router.back()}
             style={styles.iconCircle}
           >
-            <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
+            <MaterialCommunityIcons
+              name="arrow-left"
+              size={24}
+              color={Colors.textPrimary}
+            />
           </TouchableOpacity>
           <View style={styles.row}>
             <TouchableOpacity
+              accessibilityLabel={
+                isBookFavorite(book)
+                  ? "Remove from favorites"
+                  : "Add to favorites"
+              }
               onPress={handleToggleFavorite}
               style={[styles.iconCircle, { marginRight: 8 }]}
             >
-              <Ionicons
+              <MaterialCommunityIcons
                 name={isBookFavorite(book) ? "heart" : "heart-outline"}
                 size={22}
                 color={
@@ -281,23 +283,13 @@ export default function BookDetailScreen() {
               accessibilityLabel="Share book"
               style={[styles.iconCircle, { marginRight: 8 }]}
             >
-              <Ionicons
-                name="share-outline"
+              <MaterialCommunityIcons
+                name="share-variant"
                 size={22}
                 color={Colors.textPrimary}
               />
             </TouchableOpacity>
-            <TouchableOpacity
-              accessibilityLabel="Edit book"
-              onPress={() => setIsEditing(true)}
-              style={styles.iconCircle}
-            >
-              <Ionicons
-                name="pencil-outline"
-                size={22}
-                color={Colors.textPrimary}
-              />
-            </TouchableOpacity>
+            <EditButton label="Edit book" onPress={() => setIsEditing(true)} />
           </View>
         </View>
 
@@ -308,14 +300,14 @@ export default function BookDetailScreen() {
           <Text style={styles.bookTitle}>{book.title}</Text>
           <Text style={styles.bookAuthor}>{book.author}</Text>
           <View style={styles.tagsRow}>
-            <View style={styles.shelfTag}>
-              <Text style={styles.shelfTagText}>
-                {book.shelf === "Favorites" ? "Reading" : book.shelf}
-              </Text>
-            </View>
+            <ShelfBadge book={book} />
             {isBookFavorite(book) && (
               <View style={styles.favoriteTag}>
-                <Ionicons name="heart" size={12} color="#be185d" />
+                <MaterialCommunityIcons
+                  name="heart"
+                  size={12}
+                  color={Colors.destructive}
+                />
                 <Text style={styles.favoriteTagText}>Favorite</Text>
               </View>
             )}
@@ -341,7 +333,7 @@ export default function BookDetailScreen() {
                 <Text style={styles.statLabel}>Rating</Text>
                 <View style={[styles.row, { marginTop: 4 }]}>
                   <Text style={styles.statValue}>{book.rating}</Text>
-                  <Ionicons
+                  <MaterialCommunityIcons
                     name="star"
                     size={16}
                     color={Colors.starRating}
@@ -382,10 +374,10 @@ export default function BookDetailScreen() {
             <Text style={styles.cardTitle}>Favorite Quotes</Text>
             {quoteArray.map((quote: string, index: number) => (
               <View key={index} style={styles.quoteCard}>
-                <FontAwesome
-                  name="quote-left"
+                <MaterialCommunityIcons
+                  name="format-quote-open"
                   size={24}
-                  color={Colors.primary}
+                  color={Colors.ink}
                   style={styles.quoteIcon}
                 />
                 <Text selectable style={styles.quoteText}>
@@ -397,8 +389,8 @@ export default function BookDetailScreen() {
                   style={styles.shareQuote}
                   onPress={() => handleShare(quote)}
                 >
-                  <Ionicons
-                    name="share-outline"
+                  <MaterialCommunityIcons
+                    name="share-variant"
                     size={17}
                     color={Colors.primary}
                   />
@@ -408,7 +400,7 @@ export default function BookDetailScreen() {
             ))}
           </View>
         )}
-      </ScrollView>
+      </FormScroll>
     </Screen>
   );
 }
@@ -423,67 +415,68 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 24,
   },
-  viewHeader: { paddingTop: 10, paddingHorizontal: 24, zIndex: 10 },
+  viewHeader: { paddingTop: 12, paddingHorizontal: 18, zIndex: 10 },
   headerTitle: { ...heading, fontSize: 23 },
   headerButton: { fontSize: 16, color: Colors.textSecondary },
   iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.8)",
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.cardBackground,
     justifyContent: "center",
     alignItems: "center",
+    boxShadow: "0 2px 6px rgba(34,35,45,0.06)",
   },
   decorativeBg: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
-    height: 250,
-    backgroundColor: Colors.primaryLight,
-    borderBottomLeftRadius: 40,
-    borderBottomRightRadius: 40,
+    height: 262,
+    backgroundColor: Colors.peach,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
   },
   coverContainer: {
     alignItems: "center",
     marginTop: 20,
     paddingHorizontal: 24,
   },
-  bookTitle: { ...heading, textAlign: "center", marginBottom: 4 },
+  bookTitle: { ...heading, fontSize: 25, textAlign: "center", marginBottom: 4 },
   bookAuthor: { fontSize: 16, color: Colors.textSecondary, marginBottom: 16 },
   tagsRow: {
     flexWrap: "wrap",
-    rowGap: 6,
+    gap: 6,
+    alignItems: "center",
     flexDirection: "row",
     justifyContent: "center",
     marginBottom: 32,
   },
-  shelfTag: {
-    backgroundColor: Colors.primaryLight,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-    marginRight: 8,
-  },
-  shelfTagText: { color: Colors.primary, fontWeight: "bold", fontSize: 12 },
   favoriteTag: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#fce4ec",
+    backgroundColor: Colors.primaryLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
   },
-  favoriteTagText: { color: "#be185d", fontWeight: "bold", fontSize: 12 },
+  favoriteTagText: {
+    color: Colors.destructive,
+    fontWeight: "bold",
+    fontSize: 12,
+  },
   genreTag: {
-    backgroundColor: "#f1f5f9",
+    backgroundColor: Colors.inputBackground,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
-    marginLeft: 8,
   },
-  genreTagText: { color: "#64748b", fontWeight: "bold", fontSize: 12 },
+  genreTagText: {
+    color: Colors.textSecondary,
+    fontWeight: "bold",
+    fontSize: 12,
+  },
   cardTitle: {
     fontSize: 18,
     fontWeight: "bold",
@@ -508,7 +501,7 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: 24, marginBottom: 32 },
   bodyText: { fontSize: 16, lineHeight: 24, color: Colors.textSecondary },
   quoteCard: {
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: Colors.mint,
     padding: 16,
     borderRadius: 12,
     marginBottom: 12,
@@ -528,7 +521,7 @@ const styles = StyleSheet.create({
     fontFamily: serif,
     fontSize: 16,
     fontStyle: "italic",
-    color: Colors.primary,
+    color: Colors.ink,
     lineHeight: 24,
     marginLeft: 24,
   },
@@ -539,14 +532,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginTop: 16,
   },
-  input: {
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    height: 50,
-    fontSize: 16,
-    color: Colors.textPrimary,
-  },
+  input: { ...fieldStyle },
   deleteButton: {
     flexDirection: "row",
     alignItems: "center",

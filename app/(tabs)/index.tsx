@@ -1,7 +1,8 @@
+import { useDoubleBackExit } from "../../hooks/useDoubleBackExit";
 import LoanBell from "../../components/LoanBell";
 import type { Loan } from "../../utils/loans";
 import { readingProgress } from "../../utils/reading";
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
   collection,
@@ -24,7 +25,7 @@ import {
 } from "react-native";
 import Screen from "../../components/Screen";
 import { BookCover, BookRow } from "../../components/LibraryBook";
-import { Colors, heading, eyebrow, serif } from "../../constants/Colors";
+import { Colors, heading, eyebrow, surface } from "../../constants/Colors";
 import { getBookShelf } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../firebaseConfig";
@@ -44,6 +45,7 @@ interface Book {
 }
 
 export default function HomeScreen() {
+  useDoubleBackExit();
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -126,7 +128,14 @@ export default function HomeScreen() {
           <>
             <View style={styles.header}>
               <View style={{ flex: 1 }}>
-                <Text style={eyebrow}>ShelfMind</Text>
+                <View style={styles.brand}>
+                  <MaterialCommunityIcons
+                    name="book-open-page-variant"
+                    size={19}
+                    color={Colors.primary}
+                  />
+                  <Text style={styles.wordmark}>ShelfMind</Text>
+                </View>
                 <Text style={heading} numberOfLines={1}>
                   Hello, {first}
                 </Text>
@@ -143,7 +152,11 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </View>
             <View style={styles.search}>
-              <Ionicons name="search" size={21} color={Colors.textSecondary} />
+              <MaterialCommunityIcons
+                name="magnify"
+                size={24}
+                color={Colors.primary}
+              />
               <TextInput
                 placeholder="Search by title or author"
                 placeholderTextColor={Colors.textSecondary}
@@ -157,7 +170,7 @@ export default function HomeScreen() {
                   hitSlop={10}
                   onPress={() => setSearchQuery("")}
                 >
-                  <Ionicons
+                  <MaterialCommunityIcons
                     name="close-circle"
                     size={22}
                     color={Colors.textSecondary}
@@ -185,6 +198,11 @@ export default function HomeScreen() {
                           style={[styles.feature, { width: span }]}
                           onPress={() => router.push(`/book/${item.id}`)}
                         >
+                          <View pointerEvents="none" style={styles.orbit} />
+                          <View
+                            pointerEvents="none"
+                            style={[styles.orbit, styles.innerOrbit]}
+                          />
                           <BookCover
                             book={item}
                             width={Math.min(108, span * 0.3)}
@@ -228,19 +246,35 @@ export default function HomeScreen() {
                   style={styles.goal}
                   onPress={() => router.push("/profile")}
                 >
-                  <Ionicons
-                    name="trophy-outline"
-                    size={20}
-                    color={Colors.primary}
-                  />
-                  <Text style={styles.goalText}>Reading goal</Text>
-                  <Text style={styles.count}>
-                    {completedCount} / {profile.yearlyGoal} books
-                  </Text>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={16}
-                    color={Colors.primary}
+                  <View style={styles.trophy}>
+                    <MaterialCommunityIcons
+                      name="trophy"
+                      size={23}
+                      color={Colors.primary}
+                    />
+                  </View>
+                  <View style={{ flex: 1, gap: 8 }}>
+                    <View style={styles.goalTop}>
+                      <Text style={styles.goalText}>Reading goal</Text>
+                      <Text style={styles.count}>
+                        {completedCount} / {profile.yearlyGoal}
+                      </Text>
+                    </View>
+                    <View style={styles.goalTrack}>
+                      <View
+                        style={[
+                          styles.goalFill,
+                          {
+                            width: `${Math.min(100, (completedCount / Math.max(1, profile.yearlyGoal)) * 100)}%`,
+                          },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                  <MaterialCommunityIcons
+                    name="chevron-right"
+                    size={21}
+                    color={Colors.textSecondary}
                   />
                 </TouchableOpacity>
               </>
@@ -250,7 +284,7 @@ export default function HomeScreen() {
                 {searchQuery ? "Search results" : "My library"}
               </Text>
               {!loading && (
-                <Text style={styles.count}>{displayedBooks.length}</Text>
+                <Text style={styles.total}>{displayedBooks.length}</Text>
               )}
             </View>
           </>
@@ -265,8 +299,8 @@ export default function HomeScreen() {
             </Text>
           ) : (
             <View style={styles.empty}>
-              <Ionicons
-                name={searchQuery ? "search-outline" : "library-outline"}
+              <MaterialCommunityIcons
+                name={searchQuery ? "magnify" : "bookshelf"}
                 size={44}
                 color={Colors.primary}
               />
@@ -296,6 +330,59 @@ export default function HomeScreen() {
   );
 }
 const styles = StyleSheet.create({
+  brand: {
+    flexDirection: "row",
+    gap: 5,
+    alignItems: "center",
+    marginBottom: 3,
+  },
+  wordmark: {
+    fontSize: 15,
+    letterSpacing: -0.5,
+    fontWeight: "900",
+    color: Colors.primary,
+  },
+  orbit: {
+    position: "absolute",
+    width: 340,
+    height: 340,
+    borderRadius: 170,
+    borderWidth: 28,
+    borderColor: "rgba(153,255,207,0.07)",
+    right: -180,
+    top: -215,
+  },
+  innerOrbit: { right: -117, top: -152, height: 214, width: 214 },
+  trophy: {
+    backgroundColor: Colors.primaryLight,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  goalTop: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: 4,
+    alignItems: "center",
+  },
+  goalTrack: {
+    height: 6,
+    borderRadius: 4,
+    backgroundColor: Colors.inputBackground,
+  },
+  goalFill: { height: 6, borderRadius: 4, backgroundColor: Colors.primary },
+  total: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: Colors.textSecondary,
+    backgroundColor: Colors.inputBackground,
+    borderRadius: 12,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+  },
   page: { alignSelf: "center", paddingTop: 20, paddingBottom: 128 },
   header: {
     flexDirection: "row",
@@ -307,31 +394,29 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: Colors.peach,
     alignItems: "center",
     justifyContent: "center",
   },
   initial: {
-    fontFamily: serif,
     fontSize: 22,
     color: Colors.primary,
     fontWeight: "700",
   },
   search: {
-    backgroundColor: Colors.cardBackground,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    ...surface,
+    borderRadius: 16,
     flexDirection: "row",
-    gap: 10,
     alignItems: "center",
-    paddingHorizontal: 16,
-    marginBottom: 20,
+    gap: 10,
+    paddingHorizontal: 15,
+    marginBottom: 18,
   },
   field: { flex: 1, fontSize: 16, color: Colors.textPrimary, minHeight: 50 },
   feature: {
     backgroundColor: Colors.ink,
-    borderRadius: 23,
+    borderRadius: 24,
+    overflow: "hidden",
     padding: 18,
     flexDirection: "row",
     alignItems: "center",
@@ -344,8 +429,8 @@ const styles = StyleSheet.create({
     marginBottom: 9,
   },
   title: {
-    fontFamily: serif,
-    fontSize: 22,
+    fontSize: 21,
+    letterSpacing: -0.45,
     color: Colors.background,
     fontWeight: "700",
   },
@@ -364,24 +449,23 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   goal: {
+    ...surface,
     marginTop: 12,
-    borderRadius: 16,
-    backgroundColor: Colors.primaryLight,
-    padding: 15,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    padding: 14,
+    gap: 12,
   },
-  goalText: { fontWeight: "600", color: Colors.ink, flex: 1 },
+  goalText: { fontWeight: "700", fontSize: 15, color: Colors.textPrimary },
   count: { fontSize: 14, color: Colors.primary, fontWeight: "700" },
   section: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginTop: 25,
-    marginBottom: 4,
+    marginTop: 26,
+    marginBottom: 12,
   },
-  sectionTitle: { ...heading, fontSize: 24 },
+  sectionTitle: { ...heading, fontSize: 22 },
   empty: { alignItems: "center", gap: 12, paddingVertical: 30 },
   hint: { color: Colors.textSecondary, textAlign: "center" },
   action: {

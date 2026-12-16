@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Picker from "expo-image-picker";
 import { useState } from "react";
 import {
@@ -115,7 +115,11 @@ export default function CoverPicker({
             disabled={locked}
             onPress={() => pick(false)}
           >
-            <Ionicons name="images-outline" color="white" size={18} />
+            <MaterialCommunityIcons
+              name="image-multiple"
+              color="white"
+              size={18}
+            />
             <Text style={styles.white}>Photos</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -123,7 +127,11 @@ export default function CoverPicker({
             disabled={locked}
             onPress={() => pick(true)}
           >
-            <Ionicons name="camera-outline" color={Colors.primary} size={19} />
+            <MaterialCommunityIcons
+              name="camera"
+              color={Colors.primary}
+              size={19}
+            />
             <Text style={styles.action}>Camera</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -132,7 +140,11 @@ export default function CoverPicker({
             accessibilityState={{ expanded: linkOpen }}
             onPress={() => setLinkOpen(!linkOpen)}
           >
-            <Ionicons name="link-outline" color={Colors.primary} size={18} />
+            <MaterialCommunityIcons
+              name="link-variant"
+              color={Colors.primary}
+              size={18}
+            />
             <Text style={styles.action}>
               {linkOpen ? "Hide link" : "Use link"}
             </Text>

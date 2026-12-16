@@ -1,8 +1,9 @@
-import { Ionicons } from "@expo/vector-icons";
+import { SHELVES } from "../constants/ShelfStyles";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Colors, serif } from "../constants/Colors";
+import { Colors, serif, surface } from "../constants/Colors";
 import { getBookShelf, isBookFavorite } from "../constants/Shelves";
 
 type CoverData = { title: string; coverImage?: string };
@@ -65,8 +66,8 @@ export function BookCover({
           >
             {title}
           </Text>
-          <Ionicons
-            name="flower-outline"
+          <MaterialCommunityIcons
+            name="flower-tulip-outline"
             size={width * 0.22}
             color={Colors.gold}
           />
@@ -77,15 +78,32 @@ export function BookCover({
   );
 }
 
-export function BookRow({ book, excerpt }: { book: Entry; excerpt?: string }) {
+export function ShelfBadge({ book }: { book: Pick<Entry, "shelf"> }) {
   const status = getBookShelf(book);
+  const palette = SHELVES.find((item) => item.name === status);
+  return (
+    <Text
+      style={[
+        styles.status,
+        palette && {
+          color: palette.iconColor,
+          backgroundColor: palette.bgColor,
+        },
+      ]}
+    >
+      {status === "DNF" ? "Did not finish" : status}
+    </Text>
+  );
+}
+
+export function BookRow({ book, excerpt }: { book: Entry; excerpt?: string }) {
   return (
     <TouchableOpacity
       accessibilityRole="button"
       style={styles.row}
       onPress={() => router.push(`/book/${book.id}`)}
     >
-      <BookCover book={book} width={58} />
+      <BookCover book={book} width={60} />
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={styles.title} numberOfLines={2}>
           {book.title}
@@ -99,17 +117,19 @@ export function BookRow({ book, excerpt }: { book: Entry; excerpt?: string }) {
           </Text>
         ) : null}
         <View style={styles.meta}>
-          <Text style={styles.status}>
-            {status === "DNF" ? "Did not finish" : status}
-          </Text>
+          <ShelfBadge book={book} />
           {!!book.rating && (
             <View style={styles.rating}>
-              <Ionicons name="star" size={14} color={Colors.starRating} />
+              <MaterialCommunityIcons
+                name="star"
+                size={14}
+                color={Colors.starRating}
+              />
               <Text style={styles.author}>{book.rating}</Text>
             </View>
           )}
           {isBookFavorite(book) && (
-            <Ionicons
+            <MaterialCommunityIcons
               name="heart"
               color={Colors.destructive}
               size={15}
@@ -118,14 +138,17 @@ export function BookRow({ book, excerpt }: { book: Entry; excerpt?: string }) {
           )}
         </View>
       </View>
-      <Ionicons name="chevron-forward" size={17} color={Colors.textSecondary} />
+      <MaterialCommunityIcons
+        name="chevron-right"
+        size={17}
+        color={Colors.textSecondary}
+      />
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   excerpt: {
-    fontFamily: serif,
     fontSize: 14,
     lineHeight: 20,
     color: Colors.primary,
@@ -154,14 +177,19 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
   },
   row: {
+    ...surface,
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
-    paddingVertical: 15,
-    borderBottomWidth: 1,
-    borderColor: Colors.border,
+    padding: 13,
+    gap: 14,
+    marginBottom: 12,
   },
-  title: { color: Colors.textPrimary, fontWeight: "700", fontSize: 17 },
+  title: {
+    color: Colors.textPrimary,
+    fontWeight: "700",
+    letterSpacing: -0.3,
+    fontSize: 17,
+  },
   author: { color: Colors.textSecondary, fontSize: 14 },
   meta: {
     flexDirection: "row",

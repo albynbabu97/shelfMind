@@ -1,6 +1,7 @@
+import FormScroll from "../components/FormScroll";
 import BookFields from "../components/BookFields";
 import { emptyBook, prepareBook } from "../utils/bookForm";
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { router } from "expo-router";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
@@ -8,7 +9,6 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Modal,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -17,7 +17,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Screen from "../components/Screen";
-import { Colors, serif } from "../constants/Colors";
+import { Colors, heading, fieldStyle } from "../constants/Colors";
 import { useAuth } from "../context/AuthContext";
 import { useDialog } from "../context/DialogContext";
 import { db } from "../firebaseConfig";
@@ -50,7 +50,7 @@ export default function AddBookModal() {
           title: "Camera access needed",
           message:
             "Allow camera access so you can scan book barcodes and ISBNs.",
-          icon: "camera-outline",
+          icon: "camera",
         });
         return;
       }
@@ -80,7 +80,7 @@ export default function AddBookModal() {
         message:
           result.message ??
           "We couldn't find this book automatically. You can still add it manually.",
-        icon: "search-outline",
+        icon: "magnify",
       });
       return;
     }
@@ -103,7 +103,7 @@ export default function AddBookModal() {
       showDialog({
         title: "Check book details",
         message: result.error,
-        icon: "alert-circle-outline",
+        icon: "alert-circle",
       });
       return;
     }
@@ -127,7 +127,7 @@ export default function AddBookModal() {
           error,
           "We couldn't add this book to your library. Please try again.",
         ),
-        icon: "alert-circle-outline",
+        icon: "alert-circle",
       });
     } finally {
       setIsSaving(false);
@@ -136,19 +136,18 @@ export default function AddBookModal() {
 
   return (
     <Screen edges={["top", "bottom"]}>
-      <ScrollView
-        style={styles.container}
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+      <FormScroll style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>Add Book</Text>
           <TouchableOpacity
             onPress={() => router.back()}
             style={styles.closeButton}
           >
-            <Ionicons name="close" size={24} color={Colors.textPrimary} />
+            <MaterialCommunityIcons
+              name="close"
+              size={24}
+              color={Colors.textPrimary}
+            />
           </TouchableOpacity>
         </View>
 
@@ -180,7 +179,11 @@ export default function AddBookModal() {
           disabled={isFetching || coverBusy || isSaving}
           onPress={startScanning}
         >
-          <Ionicons name="barcode-outline" size={22} color={Colors.primary} />
+          <MaterialCommunityIcons
+            name="barcode-scan"
+            size={22}
+            color={Colors.primary}
+          />
           <Text style={styles.scanButtonText}>Scan Barcode / ISBN</Text>
         </TouchableOpacity>
 
@@ -205,7 +208,7 @@ export default function AddBookModal() {
         </TouchableOpacity>
 
         <View style={{ height: 60 }} />
-      </ScrollView>
+      </FormScroll>
 
       {/* FIXED CAMERA LAYOUT COUPLING OVERLAY */}
       <Modal
@@ -237,7 +240,7 @@ export default function AddBookModal() {
                 style={styles.cameraClose}
                 onPress={() => setShowScanner(false)}
               >
-                <Ionicons name="close" size={28} color="white" />
+                <MaterialCommunityIcons name="close" size={28} color="white" />
               </TouchableOpacity>
             </View>
 
@@ -266,13 +269,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 24,
   },
-  title: {
-    fontFamily: serif,
-    letterSpacing: -0.7,
-    fontSize: 24,
-    fontWeight: "700",
-    color: Colors.textPrimary,
-  },
+  title: { ...heading, fontSize: 25 },
   closeButton: {
     width: 40,
     height: 40,
@@ -287,17 +284,7 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 12,
   },
-  isbnInput: {
-    flex: 1,
-    backgroundColor: Colors.cardBackground,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    height: 50,
-    fontSize: 16,
-    color: Colors.textPrimary,
-  },
+  isbnInput: { ...fieldStyle, flex: 1 },
   fetchButton: {
     backgroundColor: Colors.primary,
     borderRadius: 12,
@@ -325,7 +312,7 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     backgroundColor: Colors.primary,
-    borderRadius: 12,
+    borderRadius: 17,
     height: 56,
     justifyContent: "center",
     alignItems: "center",

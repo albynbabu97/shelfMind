@@ -1,5 +1,5 @@
 import { searchExcerpt } from "../../utils/reading";
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { BookRow } from "../../components/LibraryBook";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { useEffect, useState } from "react";
@@ -93,10 +93,10 @@ export default function ExploreScreen() {
       {/* SEARCH AND FILTER TOGGLE ROW */}
       <View style={styles.searchRow}>
         <View style={styles.searchContainer}>
-          <Ionicons
-            name="search"
-            size={20}
-            color={Colors.textSecondary}
+          <MaterialCommunityIcons
+            name="magnify"
+            size={23}
+            color={Colors.primary}
             style={styles.searchIcon}
           />
           <TextInput
@@ -109,7 +109,7 @@ export default function ExploreScreen() {
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery("")}>
-              <Ionicons
+              <MaterialCommunityIcons
                 name="close-circle"
                 size={20}
                 color={Colors.textSecondary}
@@ -125,8 +125,8 @@ export default function ExploreScreen() {
           ]}
           onPress={() => setShowFilters(!showFilters)}
         >
-          <Ionicons
-            name="options-outline"
+          <MaterialCommunityIcons
+            name="tune-variant"
             size={24}
             color={showFilters ? Colors.primary : Colors.textPrimary}
           />
@@ -158,7 +158,7 @@ export default function ExploreScreen() {
                 >
                   {selectedGenre || "All Genres"}
                 </Text>
-                <Ionicons
+                <MaterialCommunityIcons
                   name="chevron-down"
                   size={16}
                   color={Colors.textSecondary}
@@ -174,7 +174,7 @@ export default function ExploreScreen() {
                     key={star}
                     onPress={() => setMinRating(minRating === star ? 0 : star)}
                   >
-                    <Ionicons
+                    <MaterialCommunityIcons
                       name={star <= minRating ? "star" : "star-outline"}
                       size={22}
                       color={Colors.starRating}
@@ -202,7 +202,11 @@ export default function ExploreScreen() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={() => (
           <View style={styles.emptyState}>
-            <Ionicons name="search-outline" size={48} color={Colors.primary} />
+            <MaterialCommunityIcons
+              name="magnify"
+              size={48}
+              color={Colors.primary}
+            />
             <Text style={styles.emptyStateText}>
               No books match your search.
             </Text>
@@ -276,8 +280,8 @@ export default function ExploreScreen() {
                     {g}
                   </Text>
                   {selectedGenre === g && (
-                    <Ionicons
-                      name="checkmark"
+                    <MaterialCommunityIcons
+                      name="check-bold"
                       size={20}
                       color={Colors.primary}
                     />
@@ -301,12 +305,12 @@ export default function ExploreScreen() {
 // --- STYLES ---
 const styles = StyleSheet.create({
   container: { paddingHorizontal: 0, paddingTop: 24, paddingBottom: 24 },
-  header: { paddingHorizontal: 24, marginBottom: 16 },
+  header: { paddingHorizontal: 20, marginBottom: 16 },
   headerTitle: heading,
 
   searchRow: {
     flexDirection: "row",
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     marginBottom: 16,
     alignItems: "center",
   },
@@ -327,8 +331,10 @@ const styles = StyleSheet.create({
   filterToggleButton: {
     width: 48,
     height: 48,
-    borderRadius: 12,
-    backgroundColor: Colors.inputBackground,
+    borderRadius: 15,
+    backgroundColor: Colors.cardBackground,
+    borderColor: Colors.border,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
     position: "relative",
@@ -392,7 +398,7 @@ const styles = StyleSheet.create({
   },
   resetButtonText: { color: Colors.textSecondary, fontWeight: "bold" },
 
-  listContent: { paddingHorizontal: 24, paddingBottom: 126 },
+  listContent: { paddingHorizontal: 20, paddingBottom: 126 },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
