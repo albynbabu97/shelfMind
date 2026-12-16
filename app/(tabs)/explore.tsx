@@ -1,3 +1,4 @@
+import { searchExcerpt } from "../../utils/reading";
 import { Ionicons } from "@expo/vector-icons";
 import { BookRow } from "../../components/LibraryBook";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
@@ -27,6 +28,8 @@ interface Book {
   shelf: string;
   isFavorite?: boolean;
   genre: string;
+  about?: string;
+  quotes?: string;
   rating: number;
 }
 
@@ -65,22 +68,11 @@ export default function ExploreScreen() {
   const genres = Array.from(
     new Set(books.map((book) => book.genre?.trim()).filter(Boolean)),
   ).sort((a, b) => a.localeCompare(b));
-  const filteredBooks = books.filter((book) => {
-    // 1. Text Search (Title or Author)
-    const matchesSearch =
-      book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      book.author.toLowerCase().includes(searchQuery.toLowerCase());
-
-    // 2. Genre Match
-
-    const matchesGenre =
-      selectedGenre === "" ||
-      (book.genre && book.genre.trim() === selectedGenre);
-
-    // 3. Minimum Rating
-    const matchesRating = (book.rating || 0) >= minRating;
-
-    return matchesSearch && matchesGenre && matchesRating;
+  const filteredBooks = books.flatMap((book) => {
+    if (selectedGenre && book.genre?.trim() !== selectedGenre) return [];
+    if ((book.rating || 0) < minRating) return [];
+    const excerpt = searchExcerpt(book, searchQuery);
+    return excerpt === null ? [] : [{ book, excerpt }];
   });
 
   const resetFilters = () => {
@@ -109,7 +101,8 @@ export default function ExploreScreen() {
           />
           <TextInput
             style={styles.searchInput}
-            placeholder="Title or author"
+            placeholder="Books, notes, quotes"
+            accessibilityLabel="Search titles, authors, notes and quotes"
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholderTextColor={Colors.textSecondary}
@@ -204,7 +197,8 @@ export default function ExploreScreen() {
       <FlatList
         contentContainerStyle={styles.listContent}
         data={filteredBooks}
-        keyExtractor={(item) => item.id}
+        keyboardShouldPersistTaps="handled"
+        keyExtractor={(item) => item.book.id}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={() => (
           <View style={styles.emptyState}>
@@ -224,7 +218,9 @@ export default function ExploreScreen() {
             )}
           </View>
         )}
-        renderItem={({ item }) => <BookRow book={item} />}
+        renderItem={({ item }) => (
+          <BookRow book={item.book} excerpt={item.excerpt} />
+        )}
       />
 
       {/* GENRE MODAL (Reused from Book Details) */}

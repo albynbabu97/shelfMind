@@ -1,5 +1,7 @@
+import ReadingProgress from "../../components/ReadingProgress";
+import { shareText } from "../../utils/reading";
 import BookFields from "../../components/BookFields";
-import { emptyBook, prepareBook, pageError } from "../../utils/bookForm";
+import { emptyBook, prepareBook } from "../../utils/bookForm";
 import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { deleteDoc, doc, onSnapshot, updateDoc } from "firebase/firestore";
@@ -71,10 +73,10 @@ export default function BookDetailScreen() {
     return () => unsubscribe();
   }, [user, id, isEditing]);
 
-  const handleShare = async () => {
+  const handleShare = async (quote?: string) => {
     try {
       await Share.share({
-        message: `I'm reading "${book.title}" by ${book.author}! Tracked via ShelfMind.`,
+        message: shareText(book, quote),
       });
     } catch (error) {
       showDialog({
@@ -84,32 +86,6 @@ export default function BookDetailScreen() {
           "We couldn't share this book right now. Please try again.",
         ),
         icon: "share-outline",
-      });
-    }
-  };
-
-  const handleUpdateProgress = async () => {
-    if (!user || !id) return;
-    const error = pageError(form.currentPage, form.pageCount);
-    if (error) {
-      setForm({ ...form, currentPage: String(book.currentPage ?? 0) });
-      showDialog({
-        title: "Check progress",
-        message: error,
-        icon: "alert-circle-outline",
-      });
-      return;
-    }
-    try {
-      await updateDoc(doc(db, "users", user.uid, "books", id), {
-        currentPage: Number(form.currentPage),
-        updatedAt: new Date(),
-      });
-    } catch {
-      showDialog({
-        title: "Couldn't update progress",
-        message: "Your reading progress could not be saved. Please try again.",
-        icon: "alert-circle-outline",
       });
     }
   };
@@ -266,8 +242,6 @@ export default function BookDetailScreen() {
   }
 
   // --- RENDER VIEW MODE ---
-  const progressPercentage =
-    book.pageCount > 0 ? (book.currentPage / book.pageCount) * 100 : 0;
   const quoteArray = book.quotes
     ? book.quotes.split("\n").filter((q: string) => q.trim().length > 0)
     : [];
@@ -300,7 +274,8 @@ export default function BookDetailScreen() {
               />
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={handleShare}
+              onPress={() => handleShare()}
+              accessibilityLabel="Share book"
               style={[styles.iconCircle, { marginRight: 8 }]}
             >
               <Ionicons
@@ -310,6 +285,7 @@ export default function BookDetailScreen() {
               />
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityLabel="Edit book"
               onPress={() => setIsEditing(true)}
               style={styles.iconCircle}
             >
@@ -350,50 +326,7 @@ export default function BookDetailScreen() {
           </View>
         </View>
 
-        <View style={styles.card}>
-          <View
-            style={[
-              styles.row,
-              { justifyContent: "space-between", marginBottom: 12 },
-            ]}
-          >
-            <Text style={styles.cardTitle}>Reading Progress</Text>
-            <Text style={styles.progressPercent}>
-              {book.shelf === "Completed"
-                ? "100"
-                : Math.round(progressPercentage)}
-              %
-            </Text>
-          </View>
-          <View style={styles.progressTrack}>
-            <View
-              style={[
-                styles.progressFill,
-                {
-                  width: `${book.shelf === "Completed" ? "100" : Math.round(progressPercentage)}%`,
-                },
-              ]}
-            />
-          </View>
-          <View style={styles.inlineUpdateRow}>
-            <Text style={{ color: Colors.textSecondary }}>Page</Text>
-            <TextInput
-              style={styles.inlineInput}
-              editable={book.shelf !== "Completed" || !book.pageCount}
-              value={
-                book.shelf === "Completed" && book.pageCount > 0
-                  ? String(book.pageCount)
-                  : form.currentPage.toString()
-              }
-              onChangeText={(t) => setForm({ ...form, currentPage: t })}
-              keyboardType="numeric"
-              onEndEditing={handleUpdateProgress}
-            />
-            <Text style={{ color: Colors.textSecondary }}>
-              of {book.pageCount || "unknown"}
-            </Text>
-          </View>
-        </View>
+        <ReadingProgress book={book} />
 
         {/* Stats Row */}
         <View style={[styles.row, { paddingHorizontal: 24, marginBottom: 24 }]}>
@@ -451,7 +384,22 @@ export default function BookDetailScreen() {
                   color={Colors.primary}
                   style={styles.quoteIcon}
                 />
-                <Text style={styles.quoteText}>"{quote.trim()}"</Text>
+                <Text selectable style={styles.quoteText}>
+                  “{quote.trim()}”
+                </Text>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={`Share quote ${index + 1}`}
+                  style={styles.shareQuote}
+                  onPress={() => handleShare(quote)}
+                >
+                  <Ionicons
+                    name="share-outline"
+                    size={17}
+                    color={Colors.primary}
+                  />
+                  <Text style={styles.shareLabel}>Share quote</Text>
+                </TouchableOpacity>
               </View>
             ))}
           </View>
@@ -532,42 +480,11 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   genreTagText: { color: "#64748b", fontWeight: "bold", fontSize: 12 },
-  card: {
-    backgroundColor: Colors.cardBackground,
-    marginHorizontal: 24,
-    padding: 20,
-    borderRadius: 16,
-    marginBottom: 32,
-  },
   cardTitle: {
     fontSize: 18,
     fontWeight: "bold",
     color: Colors.textPrimary,
     marginBottom: 12,
-  },
-  progressPercent: { fontSize: 18, fontWeight: "900", color: Colors.primary },
-  progressTrack: {
-    height: 8,
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 4,
-    marginBottom: 16,
-  },
-  progressFill: { height: 8, backgroundColor: Colors.primary, borderRadius: 4 },
-  inlineUpdateRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  inlineInput: {
-    backgroundColor: Colors.background,
-    borderWidth: 1,
-    borderColor: Colors.inputBackground,
-    borderRadius: 8,
-    width: 60,
-    height: 40,
-    textAlign: "center",
-    marginHorizontal: 8,
-    fontWeight: "bold",
   },
   row: { flexDirection: "row", alignItems: "center" },
   halfInput: { width: "48%" },
@@ -593,6 +510,15 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     position: "relative",
   },
+  shareQuote: {
+    alignSelf: "flex-end",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 44,
+    marginBottom: -8,
+  },
+  shareLabel: { fontWeight: "600", color: Colors.primary },
   quoteIcon: { position: "absolute", top: 12, left: 12, opacity: 0.5 },
   quoteText: {
     fontFamily: serif,
