@@ -1,38 +1,40 @@
 name: Expo EAS Cloud APK Build
 on:
   push:
-    branches:
-      - main # Triggers when you push to main
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/build-apk.yml
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Compile Android Preview APK via EAS
+    name: Check EAS CLI and build Android preview on main
     runs-on: ubuntu-latest
-
+    env:
+      EAS_VERSION: '28.4.1'
     steps:
-      # 1. Pull the code down from GitHub
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      # 2. Setup modern Node.js environment
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
         with:
-          node-version: 20
-          cache: 'npm'
+          persist-credentials: false
 
-      # 3. Authenticate with Expo using your token
-      - name: Setup EAS and Expo CLI
-        uses: expo/expo-github-action@v8
+      - uses: actions/setup-node@v4
         with:
-          expo-version: latest
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+          node-version: '24'
+          cache: npm
 
-      # 4. Install project dependencies cleanly
-      - name: Install Project Dependencies
-        run: npm install
+      - name: Install project dependencies
+        run: npm ci
 
-      # 5. Hand off the project to Expo's specialized cloud compilers
+      - name: Verify EAS CLI and Android build command
+        run: |
+          npx --yes "eas-cli@${EAS_VERSION}" --version
+          npx --yes "eas-cli@${EAS_VERSION}" build --help
+
       - name: Trigger EAS Cloud Build
-        run: eas build --platform android --profile preview --non-interactive
+        if: github.event_name == 'push'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx --yes "eas-cli@${EAS_VERSION}" build --platform android --profile preview --non-interactive
