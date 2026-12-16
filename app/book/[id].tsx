@@ -1,3 +1,5 @@
+import BookFields from "../../components/BookFields";
+import { emptyBook, prepareBook, pageError } from "../../utils/bookForm";
 import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { deleteDoc, doc, onSnapshot, updateDoc } from "firebase/firestore";
@@ -5,7 +7,6 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Image,
-  Modal,
   ScrollView,
   Share,
   StyleSheet,
@@ -16,8 +17,7 @@ import {
 } from "react-native";
 import Screen from "../../components/Screen";
 import { Colors } from "../../constants/Colors";
-import { GENRES } from "../../constants/Genres";
-import { READING_SHELVES, isBookFavorite } from "../../constants/Shelves";
+import { isBookFavorite } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { useDialog } from "../../context/DialogContext";
 import { db } from "../../firebaseConfig";
@@ -32,23 +32,7 @@ export default function BookDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [showGenreModal, setShowGenreModal] = useState(false);
-
-  // Editable Form State
-  const [form, setForm] = useState({
-    title: "",
-    author: "",
-    coverImage: "",
-    pageCount: "0",
-    currentPage: "0",
-    shelf: "",
-    isFavorite: false,
-    genre: "",
-    rating: 0,
-    about: "",
-    quotes: "",
-  });
-
+  const [form, setForm] = useState(emptyBook);
   useEffect(() => {
     if (!user || !id) return;
     const docRef = doc(db, "users", user.uid, "books", id);
@@ -58,6 +42,7 @@ export default function BookDetailScreen() {
         setBook(data);
         if (!isEditing) {
           setForm({
+            isbn: data.isbn?.toString() || "",
             title: data.title || "",
             author: data.author || "",
             coverImage: data.coverImage || "",
@@ -104,9 +89,19 @@ export default function BookDetailScreen() {
 
   const handleUpdateProgress = async () => {
     if (!user || !id) return;
+    const error = pageError(form.currentPage, form.pageCount);
+    if (error) {
+      setForm({ ...form, currentPage: String(book.currentPage ?? 0) });
+      showDialog({
+        title: "Check progress",
+        message: error,
+        icon: "alert-circle-outline",
+      });
+      return;
+    }
     try {
       await updateDoc(doc(db, "users", user.uid, "books", id), {
-        currentPage: parseInt(form.currentPage) || 0,
+        currentPage: Number(form.currentPage),
         updatedAt: new Date(),
       });
     } catch {
@@ -120,19 +115,19 @@ export default function BookDetailScreen() {
 
   const handleSaveEdit = async () => {
     if (!user || !id) return;
+    const result = prepareBook(form);
+    if (!result.book) {
+      showDialog({
+        title: "Check book details",
+        message: result.error,
+        icon: "alert-circle-outline",
+      });
+      return;
+    }
     setIsSaving(true);
     try {
       await updateDoc(doc(db, "users", user.uid, "books", id), {
-        title: form.title,
-        author: form.author,
-        pageCount: parseInt(form.pageCount) || 0,
-        currentPage: parseInt(form.currentPage) || 0,
-        shelf: form.shelf,
-        isFavorite: form.isFavorite,
-        genre: form.genre,
-        rating: form.rating,
-        about: form.about,
-        quotes: form.quotes,
+        ...result.book,
         updatedAt: new Date(),
       });
       setIsEditing(false);
@@ -215,6 +210,7 @@ export default function BookDetailScreen() {
       <Screen>
         <ScrollView
           style={styles.container}
+          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.header}>
@@ -238,138 +234,14 @@ export default function BookDetailScreen() {
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.label}>Title</Text>
+          <Text style={styles.label}>ISBN</Text>
           <TextInput
             style={styles.input}
-            value={form.title}
-            onChangeText={(t) => setForm({ ...form, title: t })}
+            value={form.isbn}
+            autoCapitalize="characters"
+            onChangeText={(isbn) => setForm({ ...form, isbn })}
           />
-
-          <Text style={styles.label}>Author</Text>
-          <TextInput
-            style={styles.input}
-            value={form.author}
-            onChangeText={(t) => setForm({ ...form, author: t })}
-          />
-
-          {/* SPACING FIX APPLIED HERE: justifyContent: 'space-between' */}
-          <View style={[styles.row, { justifyContent: "space-between" }]}>
-            <View style={styles.halfInput}>
-              <Text style={styles.label}>Current Page</Text>
-              <TextInput
-                style={styles.input}
-                value={form.currentPage}
-                onChangeText={(t) => setForm({ ...form, currentPage: t })}
-                keyboardType="numeric"
-              />
-            </View>
-            <View style={styles.halfInput}>
-              <Text style={styles.label}>Total Pages</Text>
-              <TextInput
-                style={styles.input}
-                value={form.pageCount}
-                onChangeText={(t) => setForm({ ...form, pageCount: t })}
-                keyboardType="numeric"
-              />
-            </View>
-          </View>
-
-          {/* SHELF HORIZONTAL CHIPS */}
-          <Text style={styles.label}>Shelf</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ marginBottom: 16 }}
-          >
-            {READING_SHELVES.map((s) => (
-              <TouchableOpacity
-                key={s}
-                onPress={() => setForm({ ...form, shelf: s })}
-                style={[styles.chip, form.shelf === s && styles.chipActive]}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    form.shelf === s && styles.chipTextActive,
-                  ]}
-                >
-                  {s}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-
-          <TouchableOpacity
-            style={styles.favoriteRow}
-            onPress={() => setForm({ ...form, isFavorite: !form.isFavorite })}
-          >
-            <View style={styles.favoriteLabel}>
-              <Ionicons
-                name={form.isFavorite ? "heart" : "heart-outline"}
-                size={22}
-                color={form.isFavorite ? Colors.primary : Colors.textSecondary}
-              />
-              <Text style={styles.favoriteText}>Favorite</Text>
-            </View>
-            <Ionicons
-              name={form.isFavorite ? "checkbox" : "square-outline"}
-              size={24}
-              color={form.isFavorite ? Colors.primary : Colors.textSecondary}
-            />
-          </TouchableOpacity>
-
-          {/* GENRE MODAL TRIGGER */}
-          <Text style={styles.label}>Genre</Text>
-          <TouchableOpacity
-            style={[styles.input, { justifyContent: "center" }]}
-            onPress={() => setShowGenreModal(true)}
-          >
-            <Text
-              style={{
-                color: form.genre ? Colors.textPrimary : Colors.textSecondary,
-                fontSize: 16,
-              }}
-            >
-              {form.genre || "Select a genre..."}
-            </Text>
-          </TouchableOpacity>
-
-          <Text style={styles.label}>Rating (0-5)</Text>
-          <View style={styles.starsRow}>
-            {[1, 2, 3, 4, 5].map((star) => (
-              <TouchableOpacity
-                key={star}
-                onPress={() => setForm({ ...form, rating: star })}
-              >
-                <Ionicons
-                  name={star <= form.rating ? "star" : "star-outline"}
-                  size={32}
-                  color={Colors.starRating}
-                />
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          <Text style={styles.label}>My Review / Notes</Text>
-          <TextInput
-            style={[styles.input, styles.multilineInput]}
-            value={form.about}
-            onChangeText={(t) => setForm({ ...form, about: t })}
-            multiline
-            textAlignVertical="top"
-          />
-
-          <Text style={styles.label}>
-            Favorite Quotes (put each on a new line)
-          </Text>
-          <TextInput
-            style={[styles.input, styles.multilineInput]}
-            value={form.quotes}
-            onChangeText={(t) => setForm({ ...form, quotes: t })}
-            multiline
-            textAlignVertical="top"
-          />
-
+          <BookFields form={form} setForm={setForm} />
           <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
             <Ionicons
               name="trash-outline"
@@ -380,56 +252,6 @@ export default function BookDetailScreen() {
           </TouchableOpacity>
           <View style={{ height: 40 }} />
         </ScrollView>
-
-        {/* GENRE BOTTOM SHEET MODAL */}
-        <Modal
-          visible={showGenreModal}
-          animationType="slide"
-          transparent={true}
-        >
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalContent}>
-              <Text style={styles.modalTitle}>Select Genre</Text>
-              <ScrollView showsVerticalScrollIndicator={false}>
-                {GENRES.map((g) => (
-                  <TouchableOpacity
-                    key={g}
-                    style={styles.modalItem}
-                    onPress={() => {
-                      setForm({ ...form, genre: g });
-                      setShowGenreModal(false);
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.modalItemText,
-                        form.genre === g && {
-                          color: Colors.primary,
-                          fontWeight: "bold",
-                        },
-                      ]}
-                    >
-                      {g}
-                    </Text>
-                    {form.genre === g && (
-                      <Ionicons
-                        name="checkmark"
-                        size={20}
-                        color={Colors.primary}
-                      />
-                    )}
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-              <TouchableOpacity
-                style={styles.modalCloseButton}
-                onPress={() => setShowGenreModal(false)}
-              >
-                <Text style={styles.modalCloseButtonText}>Close</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Modal>
       </Screen>
     );
   }
@@ -553,9 +375,10 @@ export default function BookDetailScreen() {
             <Text style={{ color: Colors.textSecondary }}>Page</Text>
             <TextInput
               style={styles.inlineInput}
+              editable={book.shelf !== "Completed" || !book.pageCount}
               value={
-                book.shelf === "Completed"
-                  ? book.pageCount.toString()
+                book.shelf === "Completed" && book.pageCount > 0
+                  ? String(book.pageCount)
                   : form.currentPage.toString()
               }
               onChangeText={(t) => setForm({ ...form, currentPage: t })}
@@ -563,7 +386,7 @@ export default function BookDetailScreen() {
               onEndEditing={handleUpdateProgress}
             />
             <Text style={{ color: Colors.textSecondary }}>
-              of {book.pageCount}
+              of {book.pageCount || "unknown"}
             </Text>
           </View>
         </View>
@@ -709,26 +532,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   favoriteTagText: { color: "#be185d", fontWeight: "bold", fontSize: 12 },
-  favoriteRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    height: 50,
-    marginBottom: 16,
-  },
-  favoriteLabel: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  favoriteText: {
-    fontSize: 16,
-    color: Colors.textPrimary,
-    fontWeight: "600",
-  },
   genreTag: {
     backgroundColor: "#f1f5f9",
     paddingHorizontal: 12,
@@ -821,8 +624,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Colors.textPrimary,
   },
-  multilineInput: { height: 100, paddingTop: 16 },
-  starsRow: { flexDirection: "row", gap: 8 },
   deleteButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -838,56 +639,4 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginLeft: 8,
   },
-
-  // --- NEW STYLES FOR CHIPS AND MODALS ---
-  chip: {
-    backgroundColor: Colors.inputBackground,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: "transparent",
-  },
-  chipActive: {
-    backgroundColor: Colors.primaryLight,
-    borderColor: Colors.primary,
-  },
-  chipText: { color: Colors.textSecondary, fontWeight: "600" },
-  chipTextActive: { color: Colors.primary, fontWeight: "bold" },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "flex-end",
-  },
-  modalContent: {
-    backgroundColor: Colors.background,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 24,
-    maxHeight: "70%",
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginBottom: 16,
-    color: Colors.textPrimary,
-  },
-  modalItem: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.inputBackground,
-  },
-  modalItemText: { fontSize: 16, color: Colors.textPrimary },
-  modalCloseButton: {
-    backgroundColor: Colors.primary,
-    padding: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 16,
-  },
-  modalCloseButtonText: { color: "white", fontWeight: "bold", fontSize: 16 },
 });

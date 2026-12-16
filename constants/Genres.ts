@@ -21,15 +21,14 @@ export const GENRES = [
   'True Crime',
 ] as const;
 
-// Map API category strings to the closest dropdown option
+// Prefer specific subjects over broad API prefixes such as "Fiction / ...".
 export function mapToGenre(raw: string): string {
-  if (!raw) return '';
+  const subject = raw.toLowerCase().trim();
+  if (/\b(science fiction|sci[ -]?fi)\b/.test(subject)) return 'Sci-Fi';
+  if (/\bnon[ -]?fiction\b/.test(subject)) return 'Non-Fiction';
 
-  const normalized = raw.toLowerCase();
-  const match = GENRES.find((genre) => {
-    const genreLower = genre.toLowerCase();
-    return normalized.includes(genreLower) || genreLower.includes(normalized);
-  });
-
-  return match ?? '';
+  const match = GENRES.find(genre =>
+    genre !== 'Fiction' && subject.includes(genre.toLowerCase())
+  );
+  return match ?? (/\bfiction\b/.test(subject) ? 'Fiction' : '');
 }
