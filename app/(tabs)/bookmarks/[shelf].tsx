@@ -1,5 +1,8 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { useFocusEffect, useNavigation } from "expo-router";
+import { StackActions } from "expo-router/react-navigation";
+import { useCallback } from "react";
+import { BackHandler } from "react-native";
 import {
   FlatList,
   StyleSheet,
@@ -18,36 +21,49 @@ import { useLocalSearchParams, Redirect } from "expo-router";
 export default function ShelfScreen() {
   const books = useContext(ShelfBooks);
   const { shelf: selectedShelf } = useLocalSearchParams<{ shelf: string }>();
+  const navigation = useNavigation();
+  // Target the nested shelf stack even when a Home shortcut opened this category first.
+  const returnToShelves = useCallback(() => {
+    navigation.dispatch((state) => ({
+      ...StackActions.popTo("index"),
+      target: state.key,
+    }));
+    return true;
+  }, [navigation]);
+  useFocusEffect(
+    useCallback(() => {
+      const listener = BackHandler.addEventListener(
+        "hardwareBackPress",
+        returnToShelves,
+      );
+      return () => listener.remove();
+    }, [returnToShelves]),
+  );
+  if (
+    selectedShelf !== "All books" &&
+    !SHELVES.some((s) => s.name === selectedShelf)
+  )
+    return <Redirect href="/bookmarks" />;
   const shelfBooks = getBooksForShelf(books, selectedShelf);
-  const shelfConfig = SHELVES.find((s) => s.name === selectedShelf);
-
-  if (!shelfConfig) return <Redirect href="/bookmarks" />;
   return (
     <Screen style={styles.container}>
-      <View
-        style={[
-          styles.drillDownHeader,
-          { backgroundColor: shelfConfig.bgColor },
-        ]}
-      >
+      <View style={styles.drillDownHeader}>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={returnToShelves}
           accessibilityLabel="Back to shelves"
           style={styles.closeCircle}
         >
           <MaterialCommunityIcons
             name="arrow-left"
             size={24}
-            color={shelfConfig.iconColor}
+            color={Colors.primary}
           />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text
-            style={[styles.drillDownTitle, { color: shelfConfig.iconColor }]}
-          >
+          <Text style={styles.drillDownTitle}>
             {selectedShelf === "DNF" ? "Did not finish" : selectedShelf}
           </Text>
-          <Text style={{ color: shelfConfig.iconColor, fontWeight: "bold" }}>
+          <Text style={{ color: Colors.primary, fontWeight: "bold" }}>
             {shelfBooks.length} {shelfBooks.length === 1 ? "Book" : "Books"}
           </Text>
         </View>
@@ -82,9 +98,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 24,
     paddingVertical: 24,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-    marginBottom: 24,
   },
   drillDownTitle: { ...heading, fontSize: 26, marginBottom: 4 },
   closeCircle: {

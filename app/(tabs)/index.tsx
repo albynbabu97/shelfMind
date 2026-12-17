@@ -129,7 +129,7 @@ export default function HomeScreen() {
   return (
     <Screen>
       <FlatList
-        data={displayedBooks}
+        data={searchQuery ? displayedBooks : displayedBooks.slice(0, 2)}
         keyExtractor={(book) => book.id}
         renderItem={({ item }) => <BookRow book={item} />}
         keyboardShouldPersistTaps="handled"
@@ -345,9 +345,25 @@ export default function HomeScreen() {
               <Text style={styles.sectionTitle}>
                 {searchQuery ? "Search results" : "My library"}
               </Text>
-              {!loading && (
-                <Text style={styles.total}>{displayedBooks.length}</Text>
-              )}
+              {!loading &&
+                (searchQuery ? (
+                  <Text style={styles.total}>{displayedBooks.length}</Text>
+                ) : books.length > 0 ? (
+                  <TouchableOpacity
+                    hitSlop={10}
+                    accessibilityLabel="See all books"
+                    onPress={() =>
+                      router.push({
+                        pathname: "/bookmarks/[shelf]",
+                        params: { shelf: "All books" },
+                      })
+                    }
+                  >
+                    <Text style={{ color: Colors.primary, fontWeight: "700" }}>
+                      See all ›
+                    </Text>
+                  </TouchableOpacity>
+                ) : null)}
             </View>
           </>
         }

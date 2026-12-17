@@ -1,11 +1,14 @@
 import { Image } from "react-native";
 import Goal from "../../components/Goal";
-import { router } from "expo-router";
+import { useCallback } from "react";
+import * as Picker from "expo-image-picker";
+import { prepareCover } from "../../utils/coverPhoto";
+import { router, useFocusEffect } from "expo-router";
 import EditButton from "../../components/EditButton";
 import FormScroll from "../../components/FormScroll";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { signOut } from "firebase/auth";
-import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";
+import { collection, doc, onSnapshot, setDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -56,12 +59,6 @@ export default function ProfileScreen() {
           yearlyGoal: data.yearlyGoal || 12,
           photo: data.photo || "",
         });
-
-        // Sync edit form if not currently editing
-        if (!isEditing) {
-          setEditName(data.name || "Reader");
-          setEditGoal(data.yearlyGoal?.toString() || "12");
-        }
       }
     });
 
@@ -80,7 +77,37 @@ export default function ProfileScreen() {
       unsubProfile();
       unsubBooks();
     };
-  }, [user, isEditing]);
+  }, [user]);
+
+  const [photo, setPhoto] = useState("");
+  const [picking, setPicking] = useState(false);
+  useFocusEffect(useCallback(() => () => setIsEditing(false), []));
+  function beginEdit() {
+    setEditName(profile.name);
+    setEditGoal(String(profile.yearlyGoal));
+    setPhoto(profile.photo);
+    setIsEditing(true);
+  }
+  async function choosePhoto() {
+    setPicking(true);
+    try {
+      const result = await Picker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 1,
+      });
+      if (!result.canceled) setPhoto(await prepareCover(result.assets[0]));
+    } catch {
+      showDialog({
+        title: "Couldn’t load photo",
+        message: "Try choosing a different image from your gallery.",
+        icon: "alert-circle",
+      });
+    } finally {
+      setPicking(false);
+    }
+  }
 
   const handleSaveProfile = async () => {
     if (!user) return;
@@ -95,11 +122,16 @@ export default function ProfileScreen() {
 
     setIsSaving(true);
     try {
-      await updateDoc(doc(db, "profiles", user.uid), {
-        name: editName.trim(),
-        yearlyGoal: parseInt(editGoal) || 12,
-        updatedAt: new Date(),
-      });
+      await setDoc(
+        doc(db, "profiles", user.uid),
+        {
+          name: editName.trim(),
+          photo,
+          yearlyGoal: parseInt(editGoal) || 12,
+          updatedAt: new Date(),
+        },
+        { merge: true },
+      );
       setIsEditing(false);
     } catch (error) {
       showDialog({
@@ -151,7 +183,10 @@ export default function ProfileScreen() {
               <Text style={styles.headerButton}>Cancel</Text>
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Edit Profile</Text>
-            <TouchableOpacity onPress={handleSaveProfile} disabled={isSaving}>
+            <TouchableOpacity
+              onPress={handleSaveProfile}
+              disabled={isSaving || picking}
+            >
               {isSaving ? (
                 <ActivityIndicator size="small" color={Colors.primary} />
               ) : (
@@ -168,23 +203,41 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.avatarEditContainer}>
-            <View style={styles.avatar}>
-              <Image
-                source={
-                  profile.photo
-                    ? { uri: profile.photo }
-                    : require("../../assets/images/avatar.jpg")
-                }
-                style={{ width: "100%", height: "100%", borderRadius: 100 }}
-              />
-            </View>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={choosePhoto}
+              disabled={picking || isSaving}
+              style={{ alignItems: "center", gap: 8 }}
+            >
+              <View style={styles.avatar}>
+                <Image
+                  source={
+                    photo
+                      ? { uri: photo }
+                      : require("../../assets/images/avatar.jpg")
+                  }
+                  style={{ width: "100%", height: "100%", borderRadius: 100 }}
+                />
+              </View>
+              <Text style={{ fontWeight: "700", color: Colors.primary }}>
+                {picking ? "Preparing photo…" : "Change photo"}
+              </Text>
+            </TouchableOpacity>
+            {!!photo && (
+              <TouchableOpacity
+                disabled={picking || isSaving}
+                onPress={() => setPhoto("")}
+                style={{ padding: 12 }}
+              >
+                <Text style={{ color: Colors.destructive }}>Remove photo</Text>
+              </TouchableOpacity>
+            )}
           </View>
-
           <Text style={styles.label}>Display Name</Text>
           <TextInput
             style={styles.input}
             value={editName}
-            maxLength={7}
+            maxLength={60}
             onChangeText={setEditName}
             placeholderTextColor={Colors.textSecondary}
           />
@@ -211,7 +264,7 @@ export default function ProfileScreen() {
       >
         <View style={styles.headerRow}>
           <Text style={heading}>Profile</Text>
-          <EditButton label="Edit profile" onPress={() => setIsEditing(true)} />
+          <EditButton label="Edit profile" onPress={beginEdit} />
         </View>
         {/* HEADER: Avatar and Info */}
         <View style={styles.header}>

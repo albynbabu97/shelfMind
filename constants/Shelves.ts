@@ -30,6 +30,7 @@ export function getBooksForShelf<T extends BookShelfFields>(
   books: T[],
   shelfName: string,
 ): T[] {
+  if (shelfName === 'All books') return books;
   if (shelfName === FAVORITES_SHELF) {
     return books.filter(isBookFavorite);
   }

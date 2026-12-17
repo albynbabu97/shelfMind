@@ -4,10 +4,7 @@ import sys
 import zipfile
 
 apk = Path(sys.argv[1])
-expected = {
-    "arm64": {"arm64-v8a"},
-    "universal": {"armeabi-v7a", "arm64-v8a", "x86", "x86_64"},
-}[sys.argv[2]]
+expected = {"arm64-v8a"}
 with zipfile.ZipFile(apk) as archive:
     libs = [f for f in archive.infolist()
             if f.filename.startswith("lib/") and f.filename.endswith(".so")]
