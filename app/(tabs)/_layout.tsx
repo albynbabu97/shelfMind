@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     minHeight: 68,
     borderRadius: 26,
     paddingHorizontal: 5,
-    backgroundColor: Colors.cardBackground,
+    backgroundColor: "#FAFAFFFA",
     borderWidth: 1,
     borderColor: Colors.border,
     boxShadow: "0 4px 20px rgba(38,26,43,0.14)",
@@ -134,10 +134,10 @@ const styles = StyleSheet.create({
   add: {
     width: 46,
     height: 46,
-    borderRadius: 16,
+    borderRadius: 25,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: Colors.primary,
-    boxShadow: "0 4px 9px rgba(206,56,38,.23)",
+    boxShadow: "0 4px 9px rgba(79,63,222,.23)",
   },
 });

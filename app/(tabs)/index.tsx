@@ -1,6 +1,10 @@
+import { Image } from "react-native";
 import { useDoubleBackExit } from "../../hooks/useDoubleBackExit";
 import LoanBell from "../../components/LoanBell";
 import type { Loan } from "../../utils/loans";
+import Goal from "../../components/Goal";
+import { useToday } from "../../hooks/useToday";
+import { stats, Days } from "../../utils/activity";
 import { readingProgress } from "../../utils/reading";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -14,7 +18,6 @@ import {
 import { useEffect, useState } from "react";
 import {
   FlatList,
-  Pressable,
   useWindowDimensions,
   ActivityIndicator,
   StyleSheet,
@@ -53,7 +56,14 @@ export default function HomeScreen() {
   const [books, setBooks] = useState<Book[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [profile, setProfile] = useState({ name: "Reader", yearlyGoal: 12 });
+  const today = useToday();
+  const [days, setDays] = useState<Days>({});
+  const { streak } = stats(days, today);
+  const [profile, setProfile] = useState({
+    name: "Reader",
+    photo: "",
+    yearlyGoal: 12,
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -63,7 +73,9 @@ export default function HomeScreen() {
     const unsubProfile = onSnapshot(profileRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
+        setDays(data.readingDays ?? {});
         setProfile({
+          photo: data.photo || "",
           name: data.name || "Reader",
           yearlyGoal: data.yearlyGoal || 12,
         });
@@ -137,7 +149,7 @@ export default function HomeScreen() {
                   <Text style={styles.wordmark}>ShelfMind</Text>
                 </View>
                 <Text style={heading} numberOfLines={1}>
-                  Hello, {first}
+                  Hello, {first} 👋
                 </Text>
               </View>
               {!loading && !loadFailed && <LoanBell books={books} />}
@@ -146,9 +158,14 @@ export default function HomeScreen() {
                 style={styles.avatar}
                 onPress={() => router.push("/profile")}
               >
-                <Text style={styles.initial}>
-                  {first.charAt(0).toUpperCase()}
-                </Text>
+                <Image
+                  source={
+                    profile.photo
+                      ? { uri: profile.photo }
+                      : require("../../assets/images/avatar.jpg")
+                  }
+                  style={{ width: "100%", height: "100%", borderRadius: 100 }}
+                />
               </TouchableOpacity>
             </View>
             <View style={styles.search}>
@@ -180,103 +197,148 @@ export default function HomeScreen() {
             </View>
             {!searchQuery && !loading && !loadFailed && (
               <>
-                {readingBooks.length > 0 && (
-                  <FlatList
-                    horizontal
-                    removeClippedSubviews={false}
-                    data={readingBooks}
-                    keyExtractor={(book) => book.id}
-                    showsHorizontalScrollIndicator={false}
-                    snapToInterval={span + 12}
-                    decelerationRate="fast"
-                    contentContainerStyle={{ gap: 12 }}
-                    renderItem={({ item, index }) => {
-                      const { page, total, percent } = readingProgress(item);
-                      return (
-                        <Pressable
-                          accessibilityRole="button"
-                          style={[styles.feature, { width: span }]}
-                          onPress={() => router.push(`/book/${item.id}`)}
-                        >
-                          <View pointerEvents="none" style={styles.orbit} />
-                          <View
-                            pointerEvents="none"
-                            style={[styles.orbit, styles.innerOrbit]}
-                          />
-                          <BookCover
-                            book={item}
-                            width={Math.min(108, span * 0.3)}
-                          />
-                          <View style={{ flex: 1 }}>
-                            <Text style={styles.kicker}>
-                              Now reading
-                              {readingBooks.length > 1
-                                ? ` · ${index + 1}/${readingBooks.length}`
-                                : ""}
-                            </Text>
-                            <Text numberOfLines={2} style={styles.title}>
-                              {item.title}
-                            </Text>
-                            <Text numberOfLines={1} style={styles.author}>
-                              {item.author}
-                            </Text>
-                            {percent !== null && (
-                              <View style={styles.track}>
-                                <View
-                                  style={[
-                                    styles.fill,
-                                    { width: `${percent}%` },
-                                  ]}
-                                />
-                              </View>
-                            )}
-                            <Text style={styles.pages}>
-                              Page {page}
-                              {percent !== null
-                                ? ` of ${total}  ·  ${percent}%`
-                                : ""}
-                            </Text>
-                          </View>
-                        </Pressable>
-                      );
-                    }}
-                  />
-                )}
-                <TouchableOpacity
-                  style={styles.goal}
-                  onPress={() => router.push("/profile")}
+                <View
+                  style={{ flexDirection: "row", gap: 9, marginBottom: 16 }}
                 >
-                  <View style={styles.trophy}>
-                    <MaterialCommunityIcons
-                      name="trophy"
-                      size={23}
-                      color={Colors.primary}
-                    />
-                  </View>
-                  <View style={{ flex: 1, gap: 8 }}>
-                    <View style={styles.goalTop}>
-                      <Text style={styles.goalText}>Reading goal</Text>
-                      <Text style={styles.count}>
-                        {completedCount} / {profile.yearlyGoal}
-                      </Text>
-                    </View>
-                    <View style={styles.goalTrack}>
-                      <View
-                        style={[
-                          styles.goalFill,
-                          {
-                            width: `${Math.min(100, (completedCount / Math.max(1, profile.yearlyGoal)) * 100)}%`,
-                          },
-                        ]}
+                  {(
+                    [
+                      ["Finished", completedCount, "check-circle", "#7252CF"],
+                      [
+                        "Reading",
+                        readingBooks.length,
+                        "book-open-page-variant",
+                        "#3564D9",
+                      ],
+                      ["Day streak", streak, "fire", "#D44E39"],
+                    ] as const
+                  ).map(([label, value, icon, color]) => (
+                    <TouchableOpacity
+                      key={label}
+                      accessibilityRole="button"
+                      onPress={() =>
+                        label === "Day streak"
+                          ? router.push("/activity")
+                          : router.push({
+                              pathname: "/bookmarks/[shelf]",
+                              params: {
+                                shelf:
+                                  label === "Finished"
+                                    ? "Completed"
+                                    : "Reading",
+                              },
+                            })
+                      }
+                      style={{
+                        ...surface,
+                        flex: 1,
+                        paddingVertical: 14,
+                        alignItems: "center",
+                        gap: 5,
+                      }}
+                    >
+                      <MaterialCommunityIcons
+                        name={icon}
+                        color={color}
+                        size={24}
                       />
-                    </View>
-                  </View>
-                  <MaterialCommunityIcons
-                    name="chevron-right"
-                    size={21}
-                    color={Colors.textSecondary}
-                  />
+                      <Text style={[heading, { fontSize: 23 }]}>{value}</Text>
+                      <Text
+                        style={{ fontSize: 13, color: Colors.textSecondary }}
+                      >
+                        {label}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <TouchableOpacity onPress={() => router.push("/profile")}>
+                  <Goal count={completedCount} target={profile.yearlyGoal} />
                 </TouchableOpacity>
+                {!!readingBooks.length && (
+                  <>
+                    <View style={styles.section}>
+                      <Text style={styles.sectionTitle}>Now reading</Text>
+                      <TouchableOpacity
+                        onPress={() =>
+                          router.push({
+                            pathname: "/bookmarks/[shelf]",
+                            params: { shelf: "Reading" },
+                          })
+                        }
+                      >
+                        <Text
+                          style={{ color: Colors.primary, fontWeight: "700" }}
+                        >
+                          See all ›
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                    {readingBooks.slice(0, 2).map((book) => {
+                      const { page, percent } = readingProgress(book);
+                      return (
+                        <TouchableOpacity
+                          key={book.id}
+                          style={{
+                            ...surface,
+                            padding: 12,
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 14,
+                            marginBottom: 10,
+                          }}
+                          onPress={() => router.push(`/book/${book.id}`)}
+                        >
+                          <BookCover book={book} width={54} />
+                          <View style={{ flex: 1, gap: 5 }}>
+                            <Text
+                              numberOfLines={1}
+                              style={{ ...heading, fontSize: 18 }}
+                            >
+                              {book.title}
+                            </Text>
+                            <Text
+                              numberOfLines={1}
+                              style={{ color: Colors.textSecondary }}
+                            >
+                              {book.author}
+                            </Text>
+                            <View
+                              style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                gap: 12,
+                              }}
+                            >
+                              {percent !== null && (
+                                <View
+                                  style={{
+                                    flex: 1,
+                                    height: 7,
+                                    borderRadius: 6,
+                                    backgroundColor: Colors.border,
+                                  }}
+                                >
+                                  <View
+                                    style={{
+                                      height: 7,
+                                      borderRadius: 6,
+                                      width: `${percent}%`,
+                                      backgroundColor: Colors.primary,
+                                    }}
+                                  />
+                                </View>
+                              )}
+                              <Text style={{ color: Colors.primary }}>
+                                {percent === null
+                                  ? "Page " + page
+                                  : percent + "%"}
+                              </Text>
+                            </View>
+                          </View>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </>
+                )}
               </>
             )}
             <View style={styles.section}>
@@ -337,51 +399,10 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   wordmark: {
-    fontSize: 15,
+    fontSize: 19,
     letterSpacing: -0.5,
     fontWeight: "900",
     color: Colors.primary,
-  },
-  orbit: {
-    position: "absolute",
-    width: 340,
-    height: 340,
-    borderRadius: 170,
-    borderWidth: 28,
-    borderColor: "rgba(153,255,207,0.07)",
-    right: -180,
-    top: -215,
-  },
-  innerOrbit: { right: -117, top: -152, height: 214, width: 214 },
-  trophy: {
-    backgroundColor: Colors.primaryLight,
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  goalTop: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: 4,
-    alignItems: "center",
-  },
-  goalTrack: {
-    height: 6,
-    borderRadius: 4,
-    backgroundColor: Colors.inputBackground,
-  },
-  goalFill: { height: 6, borderRadius: 4, backgroundColor: Colors.primary },
-  total: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: Colors.textSecondary,
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
-    paddingVertical: 4,
-    paddingHorizontal: 10,
   },
   page: { alignSelf: "center", paddingTop: 20, paddingBottom: 128 },
   header: {
@@ -391,9 +412,9 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   avatar: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 62,
+    height: 62,
+    borderRadius: 31,
     backgroundColor: Colors.peach,
     alignItems: "center",
     justifyContent: "center",
@@ -413,51 +434,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   field: { flex: 1, fontSize: 16, color: Colors.textPrimary, minHeight: 50 },
-  feature: {
-    backgroundColor: Colors.ink,
-    borderRadius: 24,
-    overflow: "hidden",
-    padding: 18,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 18,
-  },
-  kicker: {
-    ...eyebrow,
-    letterSpacing: 0.8,
-    color: Colors.gold,
-    marginBottom: 9,
-  },
-  title: {
-    fontSize: 21,
-    letterSpacing: -0.45,
-    color: Colors.background,
-    fontWeight: "700",
-  },
-  author: { color: "#D6E7DF", fontSize: 14, marginTop: 4 },
-  track: {
-    height: 5,
-    borderRadius: 5,
-    backgroundColor: "#40645E",
-    marginTop: 18,
-  },
-  fill: { height: 5, borderRadius: 5, backgroundColor: Colors.gold },
-  pages: {
-    color: Colors.background,
-    fontSize: 12,
-    marginTop: 8,
-    fontWeight: "600",
-  },
-  goal: {
-    ...surface,
-    marginTop: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 14,
-    gap: 12,
-  },
-  goalText: { fontWeight: "700", fontSize: 15, color: Colors.textPrimary },
-  count: { fontSize: 14, color: Colors.primary, fontWeight: "700" },
+  total: { color: Colors.primary, fontWeight: "700" },
   section: {
     flexDirection: "row",
     alignItems: "center",
