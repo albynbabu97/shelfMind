@@ -7,7 +7,15 @@ import BookFields from "../../components/BookFields";
 import { emptyBook, prepareBook } from "../../utils/bookForm";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { deleteDoc, doc, onSnapshot, updateDoc } from "firebase/firestore";
+import { dayKey, pagesAdded } from "../../utils/activity";
+import {
+  runTransaction,
+  increment,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  updateDoc,
+} from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -105,9 +113,28 @@ export default function BookDetailScreen() {
     }
     setIsSaving(true);
     try {
-      await updateDoc(doc(db, "users", user.uid, "books", id), {
-        ...result.book,
-        updatedAt: new Date(),
+      const ref = doc(db, "users", user.uid, "books", id);
+      const saved = result.book;
+      const date = dayKey(new Date());
+      await runTransaction(db, async (tx) => {
+        const current = await tx.get(ref);
+        const previous = Number(current.data()?.currentPage || 0);
+        if (previous !== Number(book.currentPage || 0))
+          throw new Error(
+            "Progress changed on another device. Reopen this book.",
+          );
+        const pages = pagesAdded(
+          previous,
+          Number(form.currentPage),
+          saved.currentPage,
+        );
+        tx.update(ref, { ...saved, updatedAt: new Date() });
+        if (pages)
+          tx.set(
+            doc(db, "profiles", user.uid),
+            { readingDays: { [date]: increment(pages) } },
+            { merge: true },
+          );
       });
       setIsEditing(false);
     } catch (error) {
@@ -321,8 +348,8 @@ export default function BookDetailScreen() {
           </View>
         </View>
 
-        <BookLoan key={id} id={id} loan={book.loan} />
         <ReadingProgress book={book} />
+        <BookLoan key={id} id={id} loan={book.loan} />
 
         {/* Stats Row */}
         <View style={[styles.row, { paddingHorizontal: 24, marginBottom: 24 }]}>
@@ -407,7 +434,7 @@ export default function BookDetailScreen() {
 
 // --- STYLES ---
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background, padding: 24 },
+  container: { flex: 1, backgroundColor: "transparent", padding: 24 },
   centerContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   header: {
     flexDirection: "row",

@@ -1,9 +1,11 @@
+import { router } from "expo-router";
 import { searchExcerpt } from "../../utils/reading";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { BookRow } from "../../components/LibraryBook";
+import { BookCover, BookRow } from "../../components/LibraryBook";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
+  useWindowDimensions,
   FlatList,
   Modal,
   ScrollView,
@@ -41,6 +43,7 @@ export default function ExploreScreen() {
   const [loading, setLoading] = useState(true);
 
   // Filter States
+  const width = Math.min(190, (useWindowDimensions().width - 64) / 2);
   const [searchQuery, setSearchQuery] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [selectedGenre, setSelectedGenre] = useState("");
@@ -196,6 +199,8 @@ export default function ExploreScreen() {
       {/* RESULTS LIST */}
       <FlatList
         contentContainerStyle={styles.listContent}
+        key={searchQuery ? "results" : "covers"}
+        numColumns={searchQuery ? 1 : 2}
         data={filteredBooks}
         keyboardShouldPersistTaps="handled"
         keyExtractor={(item) => item.book.id}
@@ -222,9 +227,37 @@ export default function ExploreScreen() {
             )}
           </View>
         )}
-        renderItem={({ item }) => (
-          <BookRow book={item.book} excerpt={item.excerpt} />
-        )}
+        renderItem={({ item }) =>
+          !searchQuery ? (
+            <TouchableOpacity
+              style={{
+                width: "50%",
+                paddingHorizontal: 6,
+                marginBottom: 21,
+                gap: 5,
+                alignItems: "center",
+              }}
+              onPress={() => router.push(`/book/${item.book.id}`)}
+            >
+              <BookCover book={item.book} width={width} />
+              <Text
+                numberOfLines={1}
+                style={{
+                  fontSize: 16,
+                  fontWeight: "800",
+                  color: Colors.textPrimary,
+                }}
+              >
+                {item.book.title}
+              </Text>
+              <Text numberOfLines={1} style={{ color: Colors.textSecondary }}>
+                {item.book.author}
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <BookRow book={item.book} excerpt={item.excerpt} />
+          )
+        }
       />
 
       {/* GENRE MODAL (Reused from Book Details) */}
@@ -381,7 +414,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: Colors.background,
+    backgroundColor: "transparent",
     borderWidth: 1,
     borderColor: Colors.inputBackground,
     borderRadius: 8,

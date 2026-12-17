@@ -1,22 +1,22 @@
 import { Platform } from "react-native";
 
 export const Colors = {
-  primary: "#CE3826",
-  primaryLight: "#FFF0EA",
-  ink: "#074D40",
-  mint: "#DCF7EB",
-  green: "#087254",
+  primary: "#5146DA",
+  primaryLight: "#E9E7FF",
+  ink: "#1B235C",
+  mint: "#D9F6EF",
+  green: "#08745F",
   gold: "#FFD57E",
-  peach: "#FFE2CE",
-  border: "#E7E6EA",
+  peach: "#E0DDFF",
+  border: "#D8DCF4",
   destructive: "#B51C42",
-  success: "#087254",
+  success: "#08745F",
   starRating: "#BB6500",
-  background: "#F8F8FA",
+  background: "#EEF0FF",
   cardBackground: "#FFFFFF",
-  inputBackground: "#F0F1F4",
-  textPrimary: "#22232D",
-  textSecondary: "#606371",
+  inputBackground: "#E8EAFC",
+  textPrimary: "#10163B",
+  textSecondary: "#515A80",
 };
 
 // Reserve serif type for book artwork and quoted text.
@@ -35,11 +35,11 @@ export const eyebrow = {
   textTransform: "uppercase" as const,
 };
 export const surface = {
-  backgroundColor: Colors.cardBackground,
-  borderRadius: 20,
+  backgroundColor: "#FFFFFFB8",
+  borderRadius: 22,
   borderWidth: 1,
-  borderColor: Colors.border,
-  boxShadow: "0 3px 10px rgba(31,29,46,0.04)",
+  borderColor: "#FFFFFF",
+  boxShadow: "0 3px 10px rgba(55,49,144,0.08)",
 };
 export const fieldStyle = {
   backgroundColor: Colors.cardBackground,

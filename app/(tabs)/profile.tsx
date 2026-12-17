@@ -1,3 +1,6 @@
+import { Image } from "react-native";
+import Goal from "../../components/Goal";
+import { router } from "expo-router";
 import EditButton from "../../components/EditButton";
 import FormScroll from "../../components/FormScroll";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -136,12 +139,6 @@ export default function ProfileScreen() {
     );
   }
 
-  // Calculate Progress for the UI
-  const progressPercent =
-    profile.yearlyGoal > 0
-      ? Math.min(Math.round((completedCount / profile.yearlyGoal) * 100), 100)
-      : 0;
-
   // --- RENDER EDIT MODE ---
   if (isEditing) {
     return (
@@ -172,9 +169,14 @@ export default function ProfileScreen() {
 
           <View style={styles.avatarEditContainer}>
             <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {editName ? editName.charAt(0).toUpperCase() : "?"}
-              </Text>
+              <Image
+                source={
+                  profile.photo
+                    ? { uri: profile.photo }
+                    : require("../../assets/images/avatar.jpg")
+                }
+                style={{ width: "100%", height: "100%", borderRadius: 100 }}
+              />
             </View>
           </View>
 
@@ -214,34 +216,46 @@ export default function ProfileScreen() {
         {/* HEADER: Avatar and Info */}
         <View style={styles.header}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {profile.name ? profile.name.charAt(0).toUpperCase() : "?"}
-            </Text>
+            <Image
+              source={
+                profile.photo
+                  ? { uri: profile.photo }
+                  : require("../../assets/images/avatar.jpg")
+              }
+              style={{ width: "100%", height: "100%", borderRadius: 100 }}
+            />
           </View>
           <Text style={styles.name}>{profile.name}</Text>
           <Text style={styles.email}>{user?.email}</Text>
         </View>
 
-        {/* YEARLY GOAL CARD */}
-        <View style={styles.goalCard}>
-          <View style={styles.goalHeaderRow}>
-            <Text style={styles.cardTitle}>Yearly Goal</Text>
-            <Text style={styles.progressPercent}>{progressPercent}%</Text>
-          </View>
-
-          <View style={styles.progressTrack}>
-            <View
-              style={[styles.progressFill, { width: `${progressPercent}%` }]}
-            />
-          </View>
-
-          <Text style={styles.goalSubtext}>
-            {completedCount > profile.yearlyGoal
-              ? "You've read more books than your goal!"
-              : `${completedCount} of ${profile.yearlyGoal} books read`}
+        <Goal count={completedCount} target={profile.yearlyGoal} />
+        <TouchableOpacity
+          style={[
+            styles.menuItem,
+            {
+              marginVertical: 18,
+              borderRadius: 20,
+              backgroundColor: "#FFFFFFBE",
+              padding: 16,
+            },
+          ]}
+          onPress={() => router.push("/activity")}
+        >
+          <MaterialCommunityIcons
+            name="calendar-month"
+            size={25}
+            color={Colors.primary}
+          />
+          <Text style={[styles.menuText, { flex: 1 }]}>
+            Reading activity & reminders
           </Text>
-        </View>
-
+          <MaterialCommunityIcons
+            name="chevron-right"
+            size={22}
+            color={Colors.primary}
+          />
+        </TouchableOpacity>
         {/* ACCOUNT MENU */}
         <Text style={styles.sectionTitle}>Account</Text>
         <View style={styles.menuContainer}>
@@ -282,7 +296,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: Colors.background,
+    backgroundColor: "transparent",
   },
   headerRow: {
     flexDirection: "row",
@@ -311,43 +325,6 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   email: { fontSize: 14, color: Colors.textSecondary },
-
-  goalCard: {
-    backgroundColor: Colors.ink,
-    borderRadius: 22,
-    padding: 20,
-    marginBottom: 32,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  goalHeaderRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  cardTitle: { fontSize: 18, fontWeight: "bold", color: Colors.background },
-  progressPercent: { fontSize: 24, fontWeight: "700", color: Colors.gold },
-  progressTrack: {
-    height: 10,
-    backgroundColor: "#40645E",
-    borderRadius: 5,
-    marginBottom: 12,
-  },
-  progressFill: {
-    height: 10,
-    backgroundColor: Colors.gold,
-    borderRadius: 5,
-  },
-  goalSubtext: {
-    fontSize: 14,
-    color: Colors.mint,
-    textAlign: "center",
-    fontWeight: "600",
-  },
 
   sectionTitle: {
     fontSize: 14,
