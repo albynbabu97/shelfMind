@@ -36,7 +36,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a photo to use as a book cover.",
+          "photosPermission": "Choose a photo to use as your profile photo or a book cover.",
           "cameraPermission": "Take book cover photos and scan ISBN barcodes.",
           "microphonePermission": false,
           "colors": {

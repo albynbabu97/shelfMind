@@ -1,4 +1,3 @@
-// Only the dedicated EAS profile restricts device compatibility.
 module.exports = ({ config }) => ({
   ...config,
   plugins: [
@@ -7,9 +6,7 @@ module.exports = ({ config }) => ({
       "expo-build-properties",
       {
         android: {
-          buildArchs: process.env.SHELFMIND_ABI === "arm64"
-            ? ["arm64-v8a"]
-            : ["armeabi-v7a", "arm64-v8a", "x86", "x86_64"],
+          buildArchs: ["arm64-v8a"],
           enableMinifyInReleaseBuilds: true,
           enableShrinkResourcesInReleaseBuilds: true,
           useLegacyPackaging: true,

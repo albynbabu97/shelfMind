@@ -94,7 +94,9 @@ export default function Reminder() {
         disabled={busy || error || Platform.OS === "web"}
         value={active}
         onValueChange={toggle}
-        trackColor={{ true: Colors.primary }}
+        trackColor={{ false: "#838BB4", true: Colors.primary }}
+        thumbColor="#FFFFFF"
+        ios_backgroundColor="#838BB4"
       />
     </View>
   );

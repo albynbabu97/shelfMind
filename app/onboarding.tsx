@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
+  getAdditionalUserInfo,
   signInWithCredential,
   signInWithEmailAndPassword,
 } from "firebase/auth";
@@ -123,16 +124,17 @@ export default function OnboardingScreen() {
           googleCredential,
         );
 
-        await setDoc(
-          doc(db, "profiles", userCredential.user.uid),
-          {
-            name: userCredential.user.displayName || "Reader",
-            photo: userCredential.user.photoURL || "",
-            yearlyGoal: 12,
-            updatedAt: serverTimestamp(),
-          },
-          { merge: true },
-        );
+        if (getAdditionalUserInfo(userCredential)?.isNewUser)
+          await setDoc(
+            doc(db, "profiles", userCredential.user.uid),
+            {
+              name: userCredential.user.displayName || "Reader",
+              photo: userCredential.user.photoURL || "",
+              yearlyGoal: 12,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true },
+          );
       }
       // Note: If response.type is 'cancelled', it just exits silently without a popup, which is perfect UX.
     } catch (error: any) {

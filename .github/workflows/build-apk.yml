@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 
-# Keep both builds together so another release cannot increment their version mid-run.
+# Serialize releases to keep version codes in order.
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: false
@@ -40,23 +40,17 @@ jobs:
           node --test tests/*.mjs
           bash -n scripts/build-apks.sh
           npx --yes "eas-cli@${EAS_VERSION}" build --help
-      - name: Check generated Android settings for both profiles
+      - name: Check ARM64 release configuration
         shell: bash
         run: |
-          for profile in preview arm64; do
-            export SHELFMIND_ABI
-            SHELFMIND_ABI=$(jq -er ".build.$profile.env.SHELFMIND_ABI" eas.json)
-            npx expo prebuild --platform android --clean --no-install
-            archs=arm64-v8a
-            if [[ "$profile" == preview ]]; then archs=armeabi-v7a,arm64-v8a,x86,x86_64; fi
-            grep -Fx "reactNativeArchitectures=$archs" android/gradle.properties
-            for flag in android.enableMinifyInReleaseBuilds android.enableShrinkResourcesInReleaseBuilds expo.useLegacyPackaging android.enableBundleCompression; do
-              grep -Fx "$flag=true" android/gradle.properties
-            done
+          npx expo prebuild --platform android --clean --no-install
+          grep -Fx "reactNativeArchitectures=arm64-v8a" android/gradle.properties
+          for flag in android.enableMinifyInReleaseBuilds android.enableShrinkResourcesInReleaseBuilds expo.useLegacyPackaging android.enableBundleCompression; do
+            grep -Fx "$flag=true" android/gradle.properties
           done
           # Restore managed Expo mode before EAS uploads the project.
           mv android "$RUNNER_TEMP/checked-android"
-      - name: Build and verify signed APKs
+      - name: Build and verify signed ARM64 APK
         if: github.event_name == 'push'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -80,7 +74,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: signed-apks
-      - name: Publish both APKs together
+      - name: Publish ARM64 APK
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -88,11 +82,11 @@ jobs:
           sha256sum --check SHA256SUMS
           tag="android-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           {
-            echo "Choose **arm64** for most modern Android phones, or **universal** for older devices and emulators."
+            echo "Requires an Android device with ARM64 support."
             echo
             for apk in ShelfMind-*.apk; do
               echo "- $apk ($(du -h --apparent-size "$apk" | cut -f1)iB)"
             done
           } > notes.md
           gh release create "$tag" --target "$GITHUB_SHA" --title "ShelfMind Android #$GITHUB_RUN_NUMBER" \
-            --notes-file notes.md ShelfMind-arm64.apk ShelfMind-universal.apk SHA256SUMS
+            --notes-file notes.md ShelfMind-arm64.apk SHA256SUMS
