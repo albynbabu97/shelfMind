@@ -1,7 +1,7 @@
 name: Android APK release
 on:
   push:
-    branches: [main]
+    branches: [preview/activity-df9c297]
   pull_request:
     paths:
       - .github/workflows/build-apk.yml
@@ -70,29 +70,3 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
-    if: github.event_name == 'push'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: signed-apks
-      - name: Publish both APKs together
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          sha256sum --check SHA256SUMS
-          tag="android-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          {
-            echo "Choose **arm64** for most modern Android phones, or **universal** for older devices and emulators."
-            echo
-            for apk in ShelfMind-*.apk; do
-              echo "- $apk ($(du -h --apparent-size "$apk" | cut -f1)iB)"
-            done
-          } > notes.md
-          gh release create "$tag" --target "$GITHUB_SHA" --title "ShelfMind Android #$GITHUB_RUN_NUMBER" \
-            --notes-file notes.md ShelfMind-arm64.apk ShelfMind-universal.apk SHA256SUMS

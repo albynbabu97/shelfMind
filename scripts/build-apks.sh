@@ -25,6 +25,3 @@ build_apk() {
 
 # Only preview increments the shared remote Android version code.
 build_apk preview universal
-build_apk arm64 arm64
-cmp "$RUNNER_TEMP/preview.version" "$RUNNER_TEMP/arm64.version"
-(cd "$out" && sha256sum *.apk > SHA256SUMS)
