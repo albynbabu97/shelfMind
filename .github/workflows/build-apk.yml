@@ -1,40 +1,98 @@
-name: Expo EAS Cloud APK Build
+name: Android APK release
 on:
   push:
     branches: [main]
   pull_request:
     paths:
       - .github/workflows/build-apk.yml
+      - app.config.js
+      - app.json
+      - eas.json
+      - package*.json
+      - scripts/**
 
 permissions:
   contents: read
 
+# Keep both builds together so another release cannot increment their version mid-run.
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
-    name: Check EAS CLI and build Android preview on main
     runs-on: ubuntu-latest
     env:
       EAS_VERSION: '28.4.1'
+      EXPO_NO_TELEMETRY: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
-
-      - name: Install project dependencies
-        run: npm ci
-
-      - name: Verify EAS CLI and Android build command
+      - run: npm ci
+      - name: Check app and EAS CLI
         run: |
-          npx --yes "eas-cli@${EAS_VERSION}" --version
+          npx tsc --noEmit
+          node --test tests/*.mjs
+          bash -n scripts/build-apks.sh
           npx --yes "eas-cli@${EAS_VERSION}" build --help
-
-      - name: Trigger EAS Cloud Build
+      - name: Check generated Android settings for both profiles
+        shell: bash
+        run: |
+          for profile in preview arm64; do
+            export SHELFMIND_ABI
+            SHELFMIND_ABI=$(jq -er ".build.$profile.env.SHELFMIND_ABI" eas.json)
+            npx expo prebuild --platform android --clean --no-install
+            archs=arm64-v8a
+            if [[ "$profile" == preview ]]; then archs=armeabi-v7a,arm64-v8a,x86,x86_64; fi
+            grep -Fx "reactNativeArchitectures=$archs" android/gradle.properties
+            for flag in android.enableMinifyInReleaseBuilds android.enableShrinkResourcesInReleaseBuilds expo.useLegacyPackaging android.enableBundleCompression; do
+              grep -Fx "$flag=true" android/gradle.properties
+            done
+          done
+          # Restore managed Expo mode before EAS uploads the project.
+          mv android "$RUNNER_TEMP/checked-android"
+      - name: Build and verify signed APKs
         if: github.event_name == 'push'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: npx --yes "eas-cli@${EAS_VERSION}" build --platform android --profile preview --non-interactive
+        run: bash scripts/build-apks.sh
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: signed-apks
+          path: ${{ runner.temp }}/apks/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-apks
+      - name: Publish both APKs together
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --check SHA256SUMS
+          tag="android-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          {
+            echo "Choose **arm64** for most modern Android phones, or **universal** for older devices and emulators."
+            echo
+            for apk in ShelfMind-*.apk; do
+              echo "- $apk ($(du -h --apparent-size "$apk" | cut -f1)iB)"
+            done
+          } > notes.md
+          gh release create "$tag" --target "$GITHUB_SHA" --title "ShelfMind Android #$GITHUB_RUN_NUMBER" \
+            --notes-file notes.md ShelfMind-arm64.apk ShelfMind-universal.apk SHA256SUMS
