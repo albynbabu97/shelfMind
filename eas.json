@@ -11,11 +11,24 @@
     "preview": {
       "distribution": "internal",
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "autoIncrement": true
+      },
+      "env": {
+        "SHELFMIND_ABI": "universal"
       }
     },
     "production": {
       "autoIncrement": true
+    },
+    "arm64": {
+      "extends": "preview",
+      "android": {
+        "autoIncrement": false
+      },
+      "env": {
+        "SHELFMIND_ABI": "arm64"
+      }
     }
   },
   "submit": {
