@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/sm_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="10dp" android:background="@drawable/sm_goal">
+ <TextView android:id="@+id/sm_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:includeFontPadding="false" android:textColor="#A3F8E5" android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.08" android:text="LIBRARY"/>
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+  <TextView android:id="@+id/sm_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="18sp" android:includeFontPadding="false" android:maxLines="1" android:text="12/20"/>
+  <TextView android:id="@+id/sm_detail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:textColor="#A3F8E5" android:textSize="11sp" android:maxLines="1" android:text="books"/>
+ </LinearLayout>
+</LinearLayout>

@@ -8,8 +8,10 @@ export type Release = {
   code?: number;
   hash?: string;
   size?: number;
+  assetId?: number;
 };
 export const archive: Release[] = [
+  { tag: "android-29-1", date: "2026-12-30", notes: highlights, code: 11 },
   {
     tag: "android-25-1",
     date: "2026-12-17",
@@ -45,7 +47,7 @@ type Payload = {
   tag_name: string;
   published_at: string;
   body: string | null;
-  assets: { name: string; size: number; digest?: string }[];
+  assets: { id?: number; name: string; size: number; digest?: string }[];
   draft: boolean;
   prerelease: boolean;
 };
@@ -72,6 +74,7 @@ export function parseRelease(r: Payload): Release[] {
     item.code = Number(marker[1]);
     item.hash = marker[2];
     item.size = asset.size;
+    item.assetId = asset.id;
   }
   return [item];
 }
@@ -79,4 +82,72 @@ export function latest(items: Release[], installed: number) {
   return items
     .filter((r) => r.hash && r.code && r.code > installed)
     .sort((a, b) => b.code! - a.code!)[0];
+}
+
+export async function fetchReleases(
+  request: typeof fetch = fetch,
+  token?: string | null,
+) {
+  async function read(url: string) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await request(url, {
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "ShelfMind-Android/1.1.1",
+          Accept: "application/json",
+          "Cache-Control": "no-cache",
+          ...(token && url.startsWith("https://api.github.com/")
+            ? { Authorization: "Bearer " + token }
+            : {}),
+        },
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  try {
+    const list: Release[] = [];
+    for (let page = 1; ; page++) {
+      const data = await read(
+        "https://api.github.com/repos/" +
+          repo +
+          "/releases?per_page=100&page=" +
+          page,
+      );
+      if (!Array.isArray(data)) throw Error("Unexpected response");
+      list.push(...data.flatMap(parseRelease));
+      if (data.length < 100) break;
+    }
+    if (!list.length) throw Error("Empty release history");
+    return list;
+  } catch (error) {
+    if (error instanceof Error && /^HTTP (401|404)$/.test(error.message))
+      throw Error(
+        token
+          ? "GitHub denied access. Check token expiry and read access to ShelfMind."
+          : "This repository is private. Connect GitHub below or sign in through your browser.",
+      );
+    // A release asset is served independently of GitHub's public API quota.
+    try {
+      const payload = await read(
+        "https://github.com/" + repo + "/releases/latest/download/update.json",
+      );
+      const fallback = parseRelease(payload);
+      if (!fallback[0]?.hash || !fallback[0].code) throw Error();
+      return fallback;
+    } catch {
+      const message = error instanceof Error ? error.message : "";
+      if (/HTTP (403|429)/.test(message))
+        throw Error("GitHub limited this request. Try again later.");
+      throw Error(
+        "Couldn’t check releases" +
+          (/^HTTP \d+$/.test(message) ? " (" + message + ")" : "") +
+          ". Check your connection or open GitHub.",
+      );
+    }
+  }
 }

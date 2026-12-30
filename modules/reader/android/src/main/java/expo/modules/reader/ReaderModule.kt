@@ -76,12 +76,12 @@ class ReaderModule : Module() {
         true
       }
     }
-    AsyncFunction("install") Coroutine { tag: String, code: Int, hash: String ->
-      withContext(Dispatchers.IO) { downloadAndInstall(tag, code, hash) }
+    AsyncFunction("install") Coroutine { tag: String, code: Int, hash: String, assetId: String, token: String ->
+      withContext(Dispatchers.IO) { downloadAndInstall(tag, code, hash, assetId, token) }
     }
   }
 
-  private fun downloadAndInstall(tag: String, code: Int, hash: String): String {
+  private fun downloadAndInstall(tag: String, code: Int, hash: String, assetId: String, token: String): String {
       require(tag.matches(Regex("android-[0-9]+-[0-9]+")))
       check(busy.compareAndSet(false, true))
       try {
@@ -90,11 +90,31 @@ class ReaderModule : Module() {
           return "permission"
         }
         apk.parentFile?.mkdirs()
-        val url = URL("https://github.com/albynbabu97/shelfMind/releases/download/$tag/ShelfMind-arm64.apk")
-        val request = url.openConnection() as HttpsURLConnection
+        val authenticated = token.isNotEmpty()
+        if (authenticated) require(assetId.matches(Regex("[0-9]+")))
+        val url = if (authenticated) URL("https://api.github.com/repos/albynbabu97/shelfMind/releases/assets/$assetId")
+          else URL("https://github.com/albynbabu97/shelfMind/releases/download/$tag/ShelfMind-arm64.apk")
+        fun connect(target: URL): HttpsURLConnection {
+          require(target.protocol == "https")
+          return (target.openConnection() as HttpsURLConnection).apply {
+            connectTimeout = 20000
+            readTimeout = 30000
+            instanceFollowRedirects = false
+            setRequestProperty("User-Agent", "ShelfMind-Android")
+            setRequestProperty("Accept", "application/octet-stream")
+          }
+        }
+        var request = connect(url)
         try {
-          request.connectTimeout = 20000
-          request.readTimeout = 30000
+          if (authenticated) request.setRequestProperty("Authorization", "Bearer $token")
+          // GitHub also returns short-lived signed storage URLs. Never forward credentials.
+          var hops = 0
+          while (request.responseCode in listOf(301,302,303,307,308)) {
+            require(++hops <= 4)
+            val next = URL(request.url, requireNotNull(request.getHeaderField("Location")))
+            request.disconnect()
+            request = connect(next)
+          }
           require(request.responseCode == 200)
           val size = request.contentLength
           request.inputStream.use { input ->

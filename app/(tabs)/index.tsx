@@ -121,6 +121,13 @@ export default function HomeScreen() {
   const progress = current ? readingProgress(current) : null;
   const widget = JSON.stringify({
     title: current?.title,
+    miniPage: progress
+      ? progress.percent === null
+        ? String(progress.page)
+        : progress.percent + "%"
+      : "—",
+    miniUnit: progress ? (progress.percent === null ? "page" : "read") : "",
+    miniGoal: completedCount + "/" + profile.yearlyGoal,
     progress: progress
       ? "Page " +
         progress.page +

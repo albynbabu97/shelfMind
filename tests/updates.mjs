@@ -46,3 +46,36 @@ test("Wrapped includes leap days and excludes undated completions and other year
   assert.equal(result.favorite, "A");
   assert.equal(result.finished, 1);
 });
+
+test("rate limited API uses the independent release manifest", async () => {
+  const { fetchReleases } = await import("../utils/releases.ts");
+  const items = await fetchReleases(async (url, init) => {
+    assert.match(init.headers["User-Agent"], /ShelfMind/);
+    if (url.includes("api.github.com"))
+      return new Response(null, { status: 403 });
+    assert.ok(url.endsWith("/releases/latest/download/update.json"));
+    return Response.json(item);
+  });
+  assert.equal(latest(items, 11).code, 32);
+});
+test("no valid fallback reports a rate limit", async () => {
+  const { fetchReleases } = await import("../utils/releases.ts");
+  await assert.rejects(
+    fetchReleases(async () => new Response(null, { status: 429 })),
+    /limited/,
+  );
+});
+test("private release lookup uses GitHub API and preserves the APK asset ID", async () => {
+  const { fetchReleases } = await import("../utils/releases.ts");
+  const data = await fetchReleases(async (url, opts) => {
+    assert.equal(opts.headers.Authorization, "Bearer test");
+    return Response.json([
+      { ...item, assets: [{ ...item.assets[0], id: 1234 }] },
+    ]);
+  }, "test");
+  assert.equal(data[0].assetId, 1234);
+  await assert.rejects(
+    fetchReleases(async () => new Response(null, { status: 404 })),
+    /private/,
+  );
+});

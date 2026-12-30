@@ -1,5 +1,5 @@
 import { ComponentProps } from "react";
-import { View, Text, TouchableOpacity, Alert, Platform } from "react-native";
+import { View, Text, TouchableOpacity, Platform } from "react-native";
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useTheme, useAppearance } from "@/context/Theme";
@@ -106,10 +106,7 @@ export default function ProfileMenu({ logout }: { logout: () => void }) {
       <View style={surface}>
         {Platform.OS === "android" &&
           row("widgets-outline", "Home screen widgets", () =>
-            Alert.alert(
-              "Add a widget",
-              "Press and hold an empty space on your home screen. Choose Widgets, then ShelfMind. Drag Streak, Reading or Library onto your screen. Widgets display your last synced reading data, including your current book title. Tap a widget to open ShelfMind.",
-            ),
+            router.push("/widgets"),
           )}
         {row(
           "update",

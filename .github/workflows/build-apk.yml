@@ -97,5 +97,8 @@ jobs:
               echo "- $apk ($(du -h --apparent-size "$apk" | cut -f1)iB)"
             done
           } > notes.md
+          jq -n --arg tag "$tag" --arg date "$(date -u +%FT%TZ)" --rawfile notes notes.md \
+            --argjson bytes "$(stat -c %s ShelfMind-arm64.apk)" --arg hash "$hash" \
+            '{tag_name:$tag,published_at:$date,body:$notes,assets:[{name:"ShelfMind-arm64.apk",size:$bytes,digest:("sha256:"+$hash)}]}' > update.json
           gh release create "$tag" --target "$GITHUB_SHA" --title "ShelfMind Android #$GITHUB_RUN_NUMBER" \
-            --generate-notes --notes-file notes.md ShelfMind-arm64.apk SHA256SUMS
+            --generate-notes --notes-file notes.md ShelfMind-arm64.apk SHA256SUMS update.json

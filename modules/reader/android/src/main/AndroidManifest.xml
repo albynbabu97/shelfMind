@@ -16,4 +16,12 @@
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/sm_library"/>
     </receiver>
+    <receiver android:name="expo.modules.reader.PageWidget" android:exported="false" android:label="ShelfMind · Reading mini">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/sm_page"/>
+    </receiver>
+    <receiver android:name="expo.modules.reader.GoalWidget" android:exported="false" android:label="ShelfMind · Library mini">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/sm_goal"/>
+    </receiver>
   </application></manifest>

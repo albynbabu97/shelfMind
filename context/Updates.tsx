@@ -1,3 +1,4 @@
+import { access } from "@/utils/updateAccess";
 import {
   createContext,
   ReactNode,
@@ -23,9 +24,8 @@ import {
   archive,
   highlights,
   latest,
-  parseRelease,
+  fetchReleases,
   Release,
-  repo,
 } from "@/utils/releases";
 type State = {
   items: Release[];
@@ -57,50 +57,41 @@ export function Updates({ children }: { children: ReactNode }) {
     try {
       if (
         !manual &&
-        Date.now() - Number(await AsyncStorage.getItem("releaseTime")) <
+        Date.now() -
+          Number(await AsyncStorage.getItem("releaseTime").catch(() => null)) <
           86400000
       )
         return;
       setChecking(true);
       setError("");
-      const list: Release[] = [];
-      for (let page = 1; ; page++) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 20000);
-        try {
-          const response = await fetch(
-            "https://api.github.com/repos/" +
-              repo +
-              "/releases?per_page=100&page=" +
-              page,
-            { signal: controller.signal },
-          );
-          if (!response.ok) throw Error();
-          const data = await response.json();
-          if (!Array.isArray(data)) throw Error();
-          list.push(...data.flatMap(parseRelease));
-          if (data.length < 100) break;
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-      if (!list.length) throw Error();
-      const all = [
-        ...list,
-        ...archive.filter((r) => !list.some((x) => x.tag === r.tag)),
-      ];
+      const list = await fetchReleases(fetch, await access());
+      const cached = await AsyncStorage.getItem("releaseHistory").catch(
+        () => null,
+      );
+      let older: Release[] = [];
+      try {
+        const parsed = JSON.parse(cached ?? "[]");
+        if (Array.isArray(parsed)) older = parsed;
+      } catch {}
+      const all = [...list, ...older, ...archive]
+        .filter(
+          (r, i, rows) =>
+            r?.tag && rows.findIndex((item) => item?.tag === r.tag) === i,
+        )
+        .sort((a, b) => b.date.localeCompare(a.date));
       const now = Date.now();
       setItems(all);
       setChecked(now);
       await AsyncStorage.multiSet([
         ["releaseHistory", JSON.stringify(all)],
         ["releaseTime", String(now)],
-      ]);
+      ]).catch(() => {});
       const next = reader && latest(all, reader.build);
       if (
         !manual &&
         next &&
-        (await AsyncStorage.getItem("skipRelease")) !== next.tag
+        (await AsyncStorage.getItem("skipRelease").catch(() => null)) !==
+          next.tag
       ) {
         Alert.alert(
           "ShelfMind update available",
@@ -117,8 +108,10 @@ export function Updates({ children }: { children: ReactNode }) {
           ],
         );
       }
-    } catch {
-      setError("Couldn’t refresh GitHub releases. Showing saved history.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Couldn’t refresh releases.",
+      );
     } finally {
       running.current = false;
       setChecking(false);
@@ -129,7 +122,9 @@ export function Updates({ children }: { children: ReactNode }) {
       const history = await AsyncStorage.getItem("releaseHistory");
       if (history) {
         setItems(JSON.parse(history));
-        setChecked(Number(await AsyncStorage.getItem("releaseTime")));
+        setChecked(
+          Number(await AsyncStorage.getItem("releaseTime").catch(() => null)),
+        );
       }
       const previous = await AsyncStorage.getItem("installedBuild");
       if (reader) {
