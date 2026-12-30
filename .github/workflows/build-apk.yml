@@ -10,6 +10,7 @@ on:
       - eas.json
       - package*.json
       - scripts/**
+      - modules/**
 
 permissions:
   contents: read
@@ -17,7 +18,7 @@ permissions:
 # Serialize releases to keep version codes in order.
 concurrency:
   group: android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -48,6 +49,9 @@ jobs:
           for flag in android.enableMinifyInReleaseBuilds android.enableShrinkResourcesInReleaseBuilds expo.useLegacyPackaging android.enableBundleCompression; do
             grep -Fx "$flag=true" android/gradle.properties
           done
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            (cd android && ./gradlew :reader:assembleRelease --no-daemon --max-workers=2)
+          fi
           # Restore managed Expo mode before EAS uploads the project.
           mv android "$RUNNER_TEMP/checked-android"
       - name: Build and verify signed ARM64 APK
@@ -81,7 +85,12 @@ jobs:
         run: |
           sha256sum --check SHA256SUMS
           tag="android-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          code=$(cat version-code)
+          hash=$(cut -d' ' -f1 SHA256SUMS)
           {
+            echo "<!-- shelfmind $code $hash -->"
+            echo "Android build $code"
+            echo
             echo "Requires an Android device with ARM64 support."
             echo
             for apk in ShelfMind-*.apk; do
@@ -89,4 +98,4 @@ jobs:
             done
           } > notes.md
           gh release create "$tag" --target "$GITHUB_SHA" --title "ShelfMind Android #$GITHUB_RUN_NUMBER" \
-            --notes-file notes.md ShelfMind-arm64.apk SHA256SUMS
+            --generate-notes --notes-file notes.md ShelfMind-arm64.apk SHA256SUMS

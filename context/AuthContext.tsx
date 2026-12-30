@@ -1,3 +1,4 @@
+import { reader } from "@/utils/native";
 import { User, onAuthStateChanged } from "firebase/auth";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { auth } from "../firebaseConfig";
@@ -23,6 +24,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     // Firebase listener that fires whenever the user logs in or out
     const unsubscribe = onAuthStateChanged(auth, (authUser) => {
+      if (!authUser) void reader?.widgets(null).catch(() => {});
       setUser(authUser);
       setIsLoading(false);
     });

@@ -16,7 +16,7 @@ import {
   View,
 } from "react-native";
 import Screen from "../../components/Screen";
-import { Colors, heading, eyebrow } from "../../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../firebaseConfig";
@@ -36,6 +36,9 @@ interface Book {
 }
 
 export default function ExploreScreen() {
+  const theme = useTheme();
+  const { Colors, eyebrow } = theme;
+  const styles = getStyles(theme);
   const { user } = useAuth();
 
   // Data State
@@ -336,144 +339,155 @@ export default function ExploreScreen() {
 }
 
 // --- STYLES ---
-const styles = StyleSheet.create({
-  container: { paddingHorizontal: 0, paddingTop: 24, paddingBottom: 24 },
-  header: { paddingHorizontal: 20, marginBottom: 16 },
-  headerTitle: heading,
+const getStyles = themed(({ Colors, heading }) =>
+  StyleSheet.create({
+    container: { paddingHorizontal: 0, paddingTop: 24, paddingBottom: 24 },
+    header: { paddingHorizontal: 20, marginBottom: 16 },
+    headerTitle: heading,
 
-  searchRow: {
-    flexDirection: "row",
-    paddingHorizontal: 20,
-    marginBottom: 16,
-    alignItems: "center",
-  },
-  searchContainer: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: Colors.cardBackground,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    height: 48,
-    marginRight: 12,
-  },
-  searchIcon: { marginRight: 8 },
-  searchInput: { flex: 1, fontSize: 16, color: Colors.textPrimary },
-  filterToggleButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 15,
-    backgroundColor: Colors.cardBackground,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    position: "relative",
-  },
-  filterToggleButtonActive: { backgroundColor: Colors.primaryLight },
-  filterBadge: {
-    position: "absolute",
-    top: -4,
-    right: -4,
-    backgroundColor: Colors.primary,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 2,
-    borderColor: Colors.background,
-  },
-  filterBadgeText: { color: "white", fontSize: 10, fontWeight: "bold" },
+    searchRow: {
+      flexDirection: "row",
+      paddingHorizontal: 20,
+      marginBottom: 16,
+      alignItems: "center",
+    },
+    searchContainer: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: Colors.cardBackground,
+      borderWidth: 1,
+      borderColor: Colors.border,
+      borderRadius: 16,
+      paddingHorizontal: 16,
+      height: 48,
+      marginRight: 12,
+    },
+    searchIcon: { marginRight: 8 },
+    searchInput: { flex: 1, fontSize: 16, color: Colors.textPrimary },
+    filterToggleButton: {
+      width: 48,
+      height: 48,
+      borderRadius: 15,
+      backgroundColor: Colors.cardBackground,
+      borderColor: Colors.border,
+      borderWidth: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      position: "relative",
+    },
+    filterToggleButtonActive: { backgroundColor: Colors.primaryLight },
+    filterBadge: {
+      position: "absolute",
+      top: -4,
+      right: -4,
+      backgroundColor: Colors.button,
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      justifyContent: "center",
+      alignItems: "center",
+      borderWidth: 2,
+      borderColor: Colors.background,
+    },
+    filterBadgeText: { color: "white", fontSize: 10, fontWeight: "bold" },
 
-  filterPanel: {
-    backgroundColor: Colors.cardBackground,
-    marginHorizontal: 24,
-    padding: 16,
-    borderRadius: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: Colors.inputBackground,
-  },
-  filterRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  filterLabel: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    fontWeight: "bold",
-    textTransform: "uppercase",
-    marginBottom: 8,
-    letterSpacing: 0.5,
-  },
-  filterInput: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderColor: Colors.inputBackground,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    height: 40,
-  },
-  starsRow: { flexDirection: "row", alignItems: "center", height: 40, gap: 4 },
-  resetButton: {
-    marginTop: 16,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: Colors.inputBackground,
-    alignItems: "center",
-  },
-  resetButtonText: { color: Colors.textSecondary, fontWeight: "bold" },
+    filterPanel: {
+      backgroundColor: Colors.cardBackground,
+      marginHorizontal: 24,
+      padding: 16,
+      borderRadius: 16,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: Colors.inputBackground,
+    },
+    filterRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    filterLabel: {
+      fontSize: 12,
+      color: Colors.textSecondary,
+      fontWeight: "bold",
+      textTransform: "uppercase",
+      marginBottom: 8,
+      letterSpacing: 0.5,
+    },
+    filterInput: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      backgroundColor: "transparent",
+      borderWidth: 1,
+      borderColor: Colors.inputBackground,
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      height: 40,
+    },
+    starsRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      height: 40,
+      gap: 4,
+    },
+    resetButton: {
+      marginTop: 16,
+      paddingTop: 16,
+      borderTopWidth: 1,
+      borderTopColor: Colors.inputBackground,
+      alignItems: "center",
+    },
+    resetButtonText: { color: Colors.textSecondary, fontWeight: "bold" },
 
-  listContent: { paddingHorizontal: 20, paddingBottom: 126 },
-  emptyState: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 60,
-  },
-  emptyStateText: { color: Colors.textSecondary, marginTop: 16, fontSize: 16 },
+    listContent: { paddingHorizontal: 20, paddingBottom: 126 },
+    emptyState: {
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 60,
+    },
+    emptyStateText: {
+      color: Colors.textSecondary,
+      marginTop: 16,
+      fontSize: 16,
+    },
 
-  // Modal Styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "flex-end",
-  },
-  modalContent: {
-    backgroundColor: Colors.background,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 24,
-    maxHeight: "70%",
-  },
-  modalHeaderRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  modalTitle: { fontSize: 20, fontWeight: "bold", color: Colors.textPrimary },
-  modalItem: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.inputBackground,
-  },
-  modalItemText: { fontSize: 16, color: Colors.textPrimary },
-  modalCloseButton: {
-    backgroundColor: Colors.primary,
-    padding: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 16,
-  },
-  modalCloseButtonText: { color: "white", fontWeight: "bold", fontSize: 16 },
-});
+    // Modal Styles
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.5)",
+      justifyContent: "flex-end",
+    },
+    modalContent: {
+      backgroundColor: Colors.background,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      padding: 24,
+      maxHeight: "70%",
+    },
+    modalHeaderRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 16,
+    },
+    modalTitle: { fontSize: 20, fontWeight: "bold", color: Colors.textPrimary },
+    modalItem: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingVertical: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: Colors.inputBackground,
+    },
+    modalItemText: { fontSize: 16, color: Colors.textPrimary },
+    modalCloseButton: {
+      backgroundColor: Colors.button,
+      padding: 16,
+      borderRadius: 12,
+      alignItems: "center",
+      marginTop: 16,
+    },
+    modalCloseButtonText: { color: "white", fontWeight: "bold", fontSize: 16 },
+  }),
+);

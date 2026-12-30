@@ -5,12 +5,14 @@ import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { useAuth } from "../../../context/AuthContext";
 import { ShelfBooks } from "../../../context/ShelfBooks";
 import { db } from "../../../firebaseConfig";
-import { Colors } from "../../../constants/Colors";
+import { useTheme } from "@/context/Theme";
 import Screen from "../../../components/Screen";
 
 export const unstable_settings = { initialRouteName: "index" };
 
 export default function ShelfLayout() {
+  const theme = useTheme();
+  const { Colors } = theme;
   const { user } = useAuth();
 
   const [books, setBooks] = useState<ContextType<typeof ShelfBooks>>([]);

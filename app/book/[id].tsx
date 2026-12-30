@@ -1,3 +1,4 @@
+import QuoteCard from "@/components/QuoteCard";
 import EditButton from "../../components/EditButton";
 import FormScroll from "../../components/FormScroll";
 import BookLoan from "../../components/BookLoan";
@@ -28,7 +29,8 @@ import {
 } from "react-native";
 import Screen from "../../components/Screen";
 import { BookCover, ShelfBadge } from "../../components/LibraryBook";
-import { Colors, heading, serif, fieldStyle } from "../../constants/Colors";
+import { serif } from "@/constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import { isBookFavorite } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { useDialog } from "../../context/DialogContext";
@@ -36,10 +38,14 @@ import { db } from "../../firebaseConfig";
 import { getFriendlyErrorMessage } from "../../utils/errorMessages";
 
 export default function BookDetailScreen() {
+  const theme = useTheme();
+  const { Colors } = theme;
+  const styles = getStyles(theme);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const { showDialog } = useDialog();
 
+  const [cardQuote, setCardQuote] = useState("");
   const [book, setBook] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -128,7 +134,14 @@ export default function BookDetailScreen() {
           Number(form.currentPage),
           saved.currentPage,
         );
-        tx.update(ref, { ...saved, updatedAt: new Date() });
+        const old = current.data();
+        const completedOn =
+          saved.shelf !== "Completed"
+            ? null
+            : old?.shelf === "Completed"
+              ? (old?.completedOn ?? null)
+              : date;
+        tx.update(ref, { ...saved, completedOn, updatedAt: new Date() });
         if (pages)
           tx.set(
             doc(db, "profiles", user.uid),
@@ -396,6 +409,14 @@ export default function BookDetailScreen() {
           </View>
         ) : null}
 
+        {!!cardQuote && (
+          <QuoteCard
+            quote={cardQuote}
+            title={book.title}
+            author={book.author}
+            close={() => setCardQuote("")}
+          />
+        )}
         {quoteArray.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.cardTitle}>Favorite Quotes</Text>
@@ -410,6 +431,17 @@ export default function BookDetailScreen() {
                 <Text selectable style={styles.quoteText}>
                   “{quote.trim()}”
                 </Text>
+                <TouchableOpacity
+                  style={styles.shareQuote}
+                  onPress={() => setCardQuote(quote)}
+                >
+                  <MaterialCommunityIcons
+                    name="image-outline"
+                    size={18}
+                    color={Colors.primary}
+                  />
+                  <Text style={styles.shareLabel}>Create card</Text>
+                </TouchableOpacity>
                 <TouchableOpacity
                   accessibilityRole="button"
                   accessibilityLabel={`Share quote ${index + 1}`}
@@ -433,146 +465,157 @@ export default function BookDetailScreen() {
 }
 
 // --- STYLES ---
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "transparent", padding: 24 },
-  centerContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  viewHeader: { paddingTop: 12, paddingHorizontal: 18, zIndex: 10 },
-  headerTitle: { ...heading, fontSize: 23 },
-  headerButton: { fontSize: 16, color: Colors.textSecondary },
-  iconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: Colors.cardBackground,
-    justifyContent: "center",
-    alignItems: "center",
-    boxShadow: "0 2px 6px rgba(34,35,45,0.06)",
-  },
-  decorativeBg: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 262,
-    backgroundColor: Colors.peach,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-  },
-  coverContainer: {
-    alignItems: "center",
-    marginTop: 20,
-    paddingHorizontal: 24,
-  },
-  bookTitle: { ...heading, fontSize: 25, textAlign: "center", marginBottom: 4 },
-  bookAuthor: { fontSize: 16, color: Colors.textSecondary, marginBottom: 16 },
-  tagsRow: {
-    flexWrap: "wrap",
-    gap: 6,
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "center",
-    marginBottom: 32,
-  },
-  favoriteTag: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: Colors.primaryLight,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  favoriteTagText: {
-    color: Colors.destructive,
-    fontWeight: "bold",
-    fontSize: 12,
-  },
-  genreTag: {
-    backgroundColor: Colors.inputBackground,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-  },
-  genreTagText: {
-    color: Colors.textSecondary,
-    fontWeight: "bold",
-    fontSize: 12,
-  },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: Colors.textPrimary,
-    marginBottom: 12,
-  },
-  row: { flexDirection: "row", alignItems: "center" },
-  halfInput: { width: "48%" },
-  statItem: { flex: 1, alignItems: "center" },
-  statDivider: {
-    width: 1,
-    height: 30,
-    backgroundColor: Colors.inputBackground,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    textTransform: "uppercase",
-    letterSpacing: 1,
-  },
-  statValue: { fontSize: 18, fontWeight: "bold", color: Colors.textPrimary },
-  section: { paddingHorizontal: 24, marginBottom: 32 },
-  bodyText: { fontSize: 16, lineHeight: 24, color: Colors.textSecondary },
-  quoteCard: {
-    backgroundColor: Colors.mint,
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-    position: "relative",
-  },
-  shareQuote: {
-    alignSelf: "flex-end",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    minHeight: 44,
-    marginBottom: -8,
-  },
-  shareLabel: { fontWeight: "600", color: Colors.primary },
-  quoteIcon: { position: "absolute", top: 12, left: 12, opacity: 0.5 },
-  quoteText: {
-    fontFamily: serif,
-    fontSize: 16,
-    fontStyle: "italic",
-    color: Colors.ink,
-    lineHeight: 24,
-    marginLeft: 24,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: Colors.textSecondary,
-    marginBottom: 8,
-    marginTop: 16,
-  },
-  input: { ...fieldStyle },
-  deleteButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 40,
-    paddingVertical: 16,
-    borderTopWidth: 1,
-    borderColor: Colors.inputBackground,
-  },
-  deleteText: {
-    color: Colors.destructive,
-    fontSize: 16,
-    fontWeight: "bold",
-    marginLeft: 8,
-  },
-});
+const getStyles = themed(({ Colors, heading, fieldStyle }) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: "transparent", padding: 24 },
+    centerContainer: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    header: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 24,
+    },
+    viewHeader: { paddingTop: 12, paddingHorizontal: 18, zIndex: 10 },
+    headerTitle: { ...heading, fontSize: 23 },
+    headerButton: { fontSize: 16, color: Colors.textSecondary },
+    iconCircle: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: Colors.cardBackground,
+      justifyContent: "center",
+      alignItems: "center",
+      boxShadow: "0 2px 6px rgba(34,35,45,0.06)",
+    },
+    decorativeBg: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      height: 262,
+      backgroundColor: Colors.peach,
+      borderBottomLeftRadius: 32,
+      borderBottomRightRadius: 32,
+    },
+    coverContainer: {
+      alignItems: "center",
+      marginTop: 20,
+      paddingHorizontal: 24,
+    },
+    bookTitle: {
+      ...heading,
+      fontSize: 25,
+      textAlign: "center",
+      marginBottom: 4,
+    },
+    bookAuthor: { fontSize: 16, color: Colors.textSecondary, marginBottom: 16 },
+    tagsRow: {
+      flexWrap: "wrap",
+      gap: 6,
+      alignItems: "center",
+      flexDirection: "row",
+      justifyContent: "center",
+      marginBottom: 32,
+    },
+    favoriteTag: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      backgroundColor: Colors.primaryLight,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 12,
+    },
+    favoriteTagText: {
+      color: Colors.destructive,
+      fontWeight: "bold",
+      fontSize: 12,
+    },
+    genreTag: {
+      backgroundColor: Colors.inputBackground,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 12,
+    },
+    genreTagText: {
+      color: Colors.textSecondary,
+      fontWeight: "bold",
+      fontSize: 12,
+    },
+    cardTitle: {
+      fontSize: 18,
+      fontWeight: "bold",
+      color: Colors.textPrimary,
+      marginBottom: 12,
+    },
+    row: { flexDirection: "row", alignItems: "center" },
+    halfInput: { width: "48%" },
+    statItem: { flex: 1, alignItems: "center" },
+    statDivider: {
+      width: 1,
+      height: 30,
+      backgroundColor: Colors.inputBackground,
+    },
+    statLabel: {
+      fontSize: 12,
+      color: Colors.textSecondary,
+      textTransform: "uppercase",
+      letterSpacing: 1,
+    },
+    statValue: { fontSize: 18, fontWeight: "bold", color: Colors.textPrimary },
+    section: { paddingHorizontal: 24, marginBottom: 32 },
+    bodyText: { fontSize: 16, lineHeight: 24, color: Colors.textSecondary },
+    quoteCard: {
+      backgroundColor: Colors.mint,
+      padding: 16,
+      borderRadius: 12,
+      marginBottom: 12,
+      position: "relative",
+    },
+    shareQuote: {
+      alignSelf: "flex-end",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      minHeight: 44,
+      marginBottom: -8,
+    },
+    shareLabel: { fontWeight: "600", color: Colors.primary },
+    quoteIcon: { position: "absolute", top: 12, left: 12, opacity: 0.5 },
+    quoteText: {
+      fontFamily: serif,
+      fontSize: 16,
+      fontStyle: "italic",
+      color: Colors.ink,
+      lineHeight: 24,
+      marginLeft: 24,
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: Colors.textSecondary,
+      marginBottom: 8,
+      marginTop: 16,
+    },
+    input: { ...fieldStyle },
+    deleteButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 40,
+      paddingVertical: 16,
+      borderTopWidth: 1,
+      borderColor: Colors.inputBackground,
+    },
+    deleteText: {
+      color: Colors.destructive,
+      fontSize: 16,
+      fontWeight: "bold",
+      marginLeft: 8,
+    },
+  }),
+);

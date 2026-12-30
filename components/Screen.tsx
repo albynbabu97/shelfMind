@@ -2,7 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { ReactNode } from "react";
 import { StyleSheet, ViewStyle } from "react-native";
 import { Edge, SafeAreaView } from "react-native-safe-area-context";
-import { Colors } from "../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 
 type ScreenProps = {
   children: ReactNode;
@@ -16,11 +16,17 @@ export default function Screen({
   style,
   edges = ["top"],
 }: ScreenProps) {
+  const theme = useTheme();
+  const styles = getStyles(theme);
   return (
     <SafeAreaView style={[styles.screen, style]} edges={edges}>
       <LinearGradient
         pointerEvents="none"
-        colors={["#DBE9FF", "#E6E2FF", "#F2F4FF"]}
+        colors={
+          theme.dark
+            ? ["#141B38", "#211D40", "#101127"]
+            : ["#DBE9FF", "#E6E2FF", "#F2F4FF"]
+        }
         style={StyleSheet.absoluteFill}
       />
       {children}
@@ -28,9 +34,11 @@ export default function Screen({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-});
+const getStyles = themed(({ Colors }) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: Colors.background,
+    },
+  }),
+);

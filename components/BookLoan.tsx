@@ -17,7 +17,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { Colors, eyebrow, surface, fieldStyle } from "../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import { useAuth } from "../context/AuthContext";
 import { useDialog } from "../context/DialogContext";
 import { db } from "../firebaseConfig";
@@ -31,6 +31,9 @@ import {
 import LoanDate from "./LoanDate";
 
 export default function BookLoan({ id, loan }: { id: string; loan?: Loan }) {
+  const theme = useTheme();
+  const { Colors, eyebrow } = theme;
+  const styles = getStyles(theme);
   const { user } = useAuth();
   const { showDialog } = useDialog();
   const [draft, setDraft] = useState<Loan | null>(null);
@@ -261,40 +264,42 @@ const button = {
   paddingHorizontal: 12,
   borderRadius: 14,
 };
-const styles = StyleSheet.create({
-  card: {
-    ...surface,
-    marginHorizontal: 20,
-    marginBottom: 14,
-    padding: 16,
-    gap: 12,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flexWrap: "wrap",
-  },
-  icon: {
-    height: 44,
-    width: 44,
-    borderRadius: 22,
-    backgroundColor: Colors.primaryLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  input: { ...fieldStyle },
-  date: {
-    flex: 1,
-    minHeight: 48,
-    flexDirection: "row",
-    gap: 10,
-    alignItems: "center",
-  },
-  caption: { color: Colors.textSecondary, fontSize: 14 },
-  action: { color: Colors.primary, fontSize: 15, fontWeight: "600" },
-  name: { color: Colors.ink, fontSize: 19, fontWeight: "700" },
-  primary: { ...button, backgroundColor: Colors.primary, flexGrow: 1 },
-  white: { color: Colors.cardBackground, fontWeight: "700", fontSize: 15 },
-  secondary: { ...button, backgroundColor: Colors.primaryLight },
-});
+const getStyles = themed(({ Colors, surface, fieldStyle }) =>
+  StyleSheet.create({
+    card: {
+      ...surface,
+      marginHorizontal: 20,
+      marginBottom: 14,
+      padding: 16,
+      gap: 12,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      flexWrap: "wrap",
+    },
+    icon: {
+      height: 44,
+      width: 44,
+      borderRadius: 22,
+      backgroundColor: Colors.primaryLight,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    input: { ...fieldStyle },
+    date: {
+      flex: 1,
+      minHeight: 48,
+      flexDirection: "row",
+      gap: 10,
+      alignItems: "center",
+    },
+    caption: { color: Colors.textSecondary, fontSize: 14 },
+    action: { color: Colors.primary, fontSize: 15, fontWeight: "600" },
+    name: { color: Colors.ink, fontSize: 19, fontWeight: "700" },
+    primary: { ...button, backgroundColor: Colors.button, flexGrow: 1 },
+    white: { color: "white", fontWeight: "700", fontSize: 15 },
+    secondary: { ...button, backgroundColor: Colors.primaryLight },
+  }),
+);

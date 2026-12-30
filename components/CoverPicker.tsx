@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Colors, eyebrow } from "../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import { prepareCover } from "../utils/coverPhoto";
 import { BookCover } from "./LibraryBook";
 
@@ -30,6 +30,9 @@ export default function CoverPicker({
   onBusy,
   disabled,
 }: Props) {
+  const theme = useTheme();
+  const { Colors, eyebrow } = theme;
+  const styles = getStyles(theme);
   const [linkOpen, setLinkOpen] = useState(false);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
@@ -184,47 +187,49 @@ const base = {
   minHeight: 44,
   borderRadius: 14,
 };
-const styles = StyleSheet.create({
-  panel: {
-    backgroundColor: Colors.cardBackground,
-    padding: 16,
-    borderRadius: 22,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    marginBottom: 24,
-    gap: 14,
-    marginTop: 12,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  row: { flexDirection: "row", gap: 16, alignItems: "center" },
-  actions: { flex: 1, gap: 6 },
-  primary: { ...base, backgroundColor: Colors.primary },
-  button: { ...base, backgroundColor: Colors.primaryLight },
-  link: { ...base },
-  action: {
-    color: Colors.primary,
-    fontWeight: "600",
-    fontSize: 14,
-    flexShrink: 1,
-  },
-  white: { color: "white", fontWeight: "600", fontSize: 14, flexShrink: 1 },
-  field: {
-    minHeight: 46,
-    paddingHorizontal: 12,
-    backgroundColor: Colors.inputBackground,
-    borderRadius: 12,
-    color: Colors.textPrimary,
-  },
-  remove: { fontSize: 13, fontWeight: "600", color: Colors.destructive },
-  error: { color: Colors.destructive, fontSize: 13, lineHeight: 19 },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-    justifyContent: "center",
-    backgroundColor: "#123C35AA",
-    borderRadius: 5,
-  },
-});
+const getStyles = themed(({ Colors }) =>
+  StyleSheet.create({
+    panel: {
+      backgroundColor: Colors.cardBackground,
+      padding: 16,
+      borderRadius: 22,
+      borderColor: Colors.border,
+      borderWidth: 1,
+      marginBottom: 24,
+      gap: 14,
+      marginTop: 12,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    row: { flexDirection: "row", gap: 16, alignItems: "center" },
+    actions: { flex: 1, gap: 6 },
+    primary: { ...base, backgroundColor: Colors.button },
+    button: { ...base, backgroundColor: Colors.primaryLight },
+    link: { ...base },
+    action: {
+      color: Colors.primary,
+      fontWeight: "600",
+      fontSize: 14,
+      flexShrink: 1,
+    },
+    white: { color: "white", fontWeight: "600", fontSize: 14, flexShrink: 1 },
+    field: {
+      minHeight: 46,
+      paddingHorizontal: 12,
+      backgroundColor: Colors.inputBackground,
+      borderRadius: 12,
+      color: Colors.textPrimary,
+    },
+    remove: { fontSize: 13, fontWeight: "600", color: Colors.destructive },
+    error: { color: Colors.destructive, fontSize: 13, lineHeight: 19 },
+    overlay: {
+      ...StyleSheet.absoluteFill,
+      justifyContent: "center",
+      backgroundColor: "#123C35AA",
+      borderRadius: 5,
+    },
+  }),
+);

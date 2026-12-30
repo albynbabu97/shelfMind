@@ -13,11 +13,11 @@ import { useAuth } from "../context/AuthContext";
 import { db } from "../firebaseConfig";
 import Screen from "../components/Screen";
 import Reminder from "../components/Reminder";
-import { Colors, heading, surface, eyebrow } from "../constants/Colors";
+import { useTheme } from "@/context/Theme";
 import { dayKey, shift, stats, Days } from "../utils/activity";
 import { useToday } from "../hooks/useToday";
 const palette = ["#e3e5f5", "#bbbfff", "#9096fc", "#6463ee", "#4032bc"];
-const card = { ...surface, padding: 18, gap: 12 };
+
 const row = {
   flexDirection: "row" as const,
   alignItems: "center" as const,
@@ -25,6 +25,9 @@ const row = {
   gap: 10,
 };
 export default function Activity() {
+  const theme = useTheme();
+  const { Colors, heading, surface, eyebrow } = theme;
+  const card = { ...surface, padding: 18, gap: 12 };
   const { user } = useAuth();
   const [days, setDays] = useState<Days>();
   const [failed, setFailed] = useState(false);
@@ -61,7 +64,9 @@ export default function Activity() {
         </View>
         {!days ? (
           failed ? (
-            <Text>Activity couldn’t load. Please reopen this page.</Text>
+            <Text style={{ color: Colors.textPrimary }}>
+              Activity couldn’t load. Please reopen this page.
+            </Text>
           ) : (
             <ActivityIndicator />
           )
@@ -143,7 +148,7 @@ export default function Activity() {
                     }}
                   />
                 ))}
-                <Text>40+</Text>
+                <Text style={{ color: Colors.textPrimary }}>40+</Text>
               </View>
               <Text style={{ color: Colors.ink, fontWeight: "700" }}>
                 {selected || "Today"} · {days[selected || dayKey(now)] || 0}{" "}

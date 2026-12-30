@@ -1,3 +1,4 @@
+import { reader } from "@/utils/native";
 import { Image } from "react-native";
 import { useDoubleBackExit } from "../../hooks/useDoubleBackExit";
 import LoanBell from "../../components/LoanBell";
@@ -28,7 +29,7 @@ import {
 } from "react-native";
 import Screen from "../../components/Screen";
 import { BookCover, BookRow } from "../../components/LibraryBook";
-import { Colors, heading, eyebrow, surface } from "../../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import { getBookShelf } from "../../constants/Shelves";
 import { useAuth } from "../../context/AuthContext";
 import { db } from "../../firebaseConfig";
@@ -48,6 +49,9 @@ interface Book {
 }
 
 export default function HomeScreen() {
+  const theme = useTheme();
+  const { Colors, heading, surface } = theme;
+  const styles = getStyles(theme);
   useDoubleBackExit();
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
@@ -112,6 +116,24 @@ export default function HomeScreen() {
   const completedCount = books.filter(
     (book) => getBookShelf(book) === "Completed",
   ).length;
+
+  const current = readingBooks[0];
+  const progress = current ? readingProgress(current) : null;
+  const widget = JSON.stringify({
+    title: current?.title,
+    progress: progress
+      ? "Page " +
+        progress.page +
+        (progress.total ? " of " + progress.total : "")
+      : "Add a book to Reading",
+    streak,
+    last: Object.keys(days).sort().at(-1),
+    goal: completedCount + " of " + profile.yearlyGoal + " books",
+  });
+  useEffect(() => {
+    if (user && !loading && !loadFailed)
+      void reader?.widgets(widget).catch(() => {});
+  }, [user, loading, loadFailed, widget]);
 
   // Simple search filter
   const displayedBooks = searchQuery
@@ -202,14 +224,24 @@ export default function HomeScreen() {
                 >
                   {(
                     [
-                      ["Finished", completedCount, "check-circle", "#7252CF"],
+                      [
+                        "Finished",
+                        completedCount,
+                        "check-circle",
+                        theme.dark ? "#C7B9FF" : "#7252CF",
+                      ],
                       [
                         "Reading",
                         readingBooks.length,
                         "book-open-page-variant",
-                        "#3564D9",
+                        theme.dark ? "#9EBAFF" : "#3564D9",
                       ],
-                      ["Day streak", streak, "fire", "#D44E39"],
+                      [
+                        "Day streak",
+                        streak,
+                        "fire",
+                        theme.dark ? "#FFA895" : "#D44E39",
+                      ],
                     ] as const
                   ).map(([label, value, icon, color]) => (
                     <TouchableOpacity
@@ -322,7 +354,7 @@ export default function HomeScreen() {
                                       height: 7,
                                       borderRadius: 6,
                                       width: `${percent}%`,
-                                      backgroundColor: Colors.primary,
+                                      backgroundColor: Colors.button,
                                     }}
                                   />
                                 </View>
@@ -407,65 +439,67 @@ export default function HomeScreen() {
     </Screen>
   );
 }
-const styles = StyleSheet.create({
-  brand: {
-    flexDirection: "row",
-    gap: 5,
-    alignItems: "center",
-    marginBottom: 3,
-  },
-  wordmark: {
-    fontSize: 19,
-    letterSpacing: -0.5,
-    fontWeight: "900",
-    color: Colors.primary,
-  },
-  page: { alignSelf: "center", paddingTop: 20, paddingBottom: 128 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 18,
-  },
-  avatar: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    backgroundColor: Colors.peach,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  initial: {
-    fontSize: 22,
-    color: Colors.primary,
-    fontWeight: "700",
-  },
-  search: {
-    ...surface,
-    borderRadius: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 15,
-    marginBottom: 18,
-  },
-  field: { flex: 1, fontSize: 16, color: Colors.textPrimary, minHeight: 50 },
-  total: { color: Colors.primary, fontWeight: "700" },
-  section: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 26,
-    marginBottom: 12,
-  },
-  sectionTitle: { ...heading, fontSize: 22 },
-  empty: { alignItems: "center", gap: 12, paddingVertical: 30 },
-  hint: { color: Colors.textSecondary, textAlign: "center" },
-  action: {
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderRadius: 16,
-  },
-  actionLabel: { color: "white", fontWeight: "700" },
-});
+const getStyles = themed(({ Colors, heading, surface }) =>
+  StyleSheet.create({
+    brand: {
+      flexDirection: "row",
+      gap: 5,
+      alignItems: "center",
+      marginBottom: 3,
+    },
+    wordmark: {
+      fontSize: 19,
+      letterSpacing: -0.5,
+      fontWeight: "900",
+      color: Colors.primary,
+    },
+    page: { alignSelf: "center", paddingTop: 20, paddingBottom: 128 },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      marginBottom: 18,
+    },
+    avatar: {
+      width: 62,
+      height: 62,
+      borderRadius: 31,
+      backgroundColor: Colors.peach,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    initial: {
+      fontSize: 22,
+      color: Colors.primary,
+      fontWeight: "700",
+    },
+    search: {
+      ...surface,
+      borderRadius: 16,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      paddingHorizontal: 15,
+      marginBottom: 18,
+    },
+    field: { flex: 1, fontSize: 16, color: Colors.textPrimary, minHeight: 50 },
+    total: { color: Colors.primary, fontWeight: "700" },
+    section: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: 26,
+      marginBottom: 12,
+    },
+    sectionTitle: { ...heading, fontSize: 22 },
+    empty: { alignItems: "center", gap: 12, paddingVertical: 30 },
+    hint: { color: Colors.textSecondary, textAlign: "center" },
+    action: {
+      backgroundColor: Colors.button,
+      paddingHorizontal: 20,
+      paddingVertical: 14,
+      borderRadius: 16,
+    },
+    actionLabel: { color: "white", fontWeight: "700" },
+  }),
+);

@@ -1,14 +1,17 @@
+import { Updates } from "@/context/Updates";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { Colors } from "../constants/Colors";
+import { useTheme, ThemeProvider } from "@/context/Theme";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { DialogProvider } from "../context/DialogContext";
 
 // This component handles the actual routing logic based on auth state
-const InitialLayout = () => {
+function InitialLayout() {
+  const theme = useTheme();
+  const { Colors } = theme;
   const { user, isLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
@@ -30,37 +33,43 @@ const InitialLayout = () => {
 
   // Using Stack here allows us to configure presentation styles like modals
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: Colors.background },
-      }}
-    >
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="onboarding" />
-      <Stack.Screen
-        name="add-book"
-        options={{
-          presentation: "modal", // This triggers the bottom-up animation
+    <>
+      <StatusBar style={theme.dark ? "light" : "dark"} />
+      <Stack
+        screenOptions={{
           headerShown: false,
+          contentStyle: { backgroundColor: Colors.background },
         }}
-      />
-    </Stack>
+      >
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen
+          name="add-book"
+          options={{
+            presentation: "modal", // This triggers the bottom-up animation
+            headerShown: false,
+          }}
+        />
+      </Stack>
+    </>
   );
-};
+}
 
 // We wrap the entire app in the AuthProvider
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <KeyboardProvider>
-        <DialogProvider>
-          <AuthProvider>
-            <StatusBar style="dark" />
-            <InitialLayout />
-          </AuthProvider>
-        </DialogProvider>
-      </KeyboardProvider>
-    </SafeAreaProvider>
+    <ThemeProvider>
+      <SafeAreaProvider>
+        <KeyboardProvider>
+          <DialogProvider>
+            <AuthProvider>
+              <Updates>
+                <InitialLayout />
+              </Updates>
+            </AuthProvider>
+          </DialogProvider>
+        </KeyboardProvider>
+      </SafeAreaProvider>
+    </ThemeProvider>
   );
 }

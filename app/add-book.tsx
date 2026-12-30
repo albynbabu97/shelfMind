@@ -17,7 +17,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Screen from "../components/Screen";
-import { Colors, heading, fieldStyle } from "../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import { useAuth } from "../context/AuthContext";
 import { useDialog } from "../context/DialogContext";
 import { db } from "../firebaseConfig";
@@ -25,6 +25,9 @@ import { getFriendlyErrorMessage } from "../utils/errorMessages";
 import { lookupISBN } from "../utils/isbnLookup";
 
 export default function AddBookModal() {
+  const theme = useTheme();
+  const { Colors } = theme;
+  const styles = getStyles(theme);
   const { user } = useAuth();
   const { showDialog } = useDialog();
   const insets = useSafeAreaInsets();
@@ -256,109 +259,111 @@ export default function AddBookModal() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "transparent",
-    paddingHorizontal: 24,
-    paddingTop: 24,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  title: { ...heading, fontSize: 25 },
-  closeButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.inputBackground,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  lookupContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 12,
-  },
-  isbnInput: { ...fieldStyle, flex: 1 },
-  fetchButton: {
-    backgroundColor: Colors.primary,
-    borderRadius: 12,
-    height: 50,
-    paddingHorizontal: 24,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-  scanButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: Colors.primaryLight,
-    height: 50,
-    borderRadius: 12,
-    gap: 8,
-    marginBottom: 24,
-  },
-  scanButtonText: { color: Colors.primary, fontWeight: "700", fontSize: 16 },
-  divider: {
-    height: 1,
-    backgroundColor: Colors.inputBackground,
-    marginBottom: 24,
-  },
-  saveButton: {
-    backgroundColor: Colors.primary,
-    borderRadius: 17,
-    height: 56,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 20,
-  },
-  saveButtonText: { color: "#fff", fontSize: 18, fontWeight: "bold" },
+const getStyles = themed(({ Colors, heading, fieldStyle }) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: "transparent",
+      paddingHorizontal: 24,
+      paddingTop: 24,
+    },
+    header: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 24,
+    },
+    title: { ...heading, fontSize: 25 },
+    closeButton: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: Colors.inputBackground,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    lookupContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      marginBottom: 12,
+    },
+    isbnInput: { ...fieldStyle, flex: 1 },
+    fetchButton: {
+      backgroundColor: Colors.button,
+      borderRadius: 12,
+      height: 50,
+      paddingHorizontal: 24,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    buttonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
+    scanButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: Colors.primaryLight,
+      height: 50,
+      borderRadius: 12,
+      gap: 8,
+      marginBottom: 24,
+    },
+    scanButtonText: { color: Colors.primary, fontWeight: "700", fontSize: 16 },
+    divider: {
+      height: 1,
+      backgroundColor: Colors.inputBackground,
+      marginBottom: 24,
+    },
+    saveButton: {
+      backgroundColor: Colors.button,
+      borderRadius: 17,
+      height: 56,
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: 20,
+    },
+    saveButtonText: { color: "#fff", fontSize: 18, fontWeight: "bold" },
 
-  // FIXED SCANNER STYLING LAYOUT
-  cameraContainer: { flex: 1, backgroundColor: "#000" },
-  cameraOverlay: {
-    ...StyleSheet.absoluteFill,
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.2)",
-  },
-  cameraHeader: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 24,
-  },
-  cameraTitle: { color: "white", fontSize: 20, fontWeight: "bold" },
-  cameraClose: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  targetFrame: {
-    width: 280,
-    height: 160,
-    borderStyle: "solid",
-    borderWidth: 2,
-    borderColor: Colors.primary,
-    borderRadius: 16,
-  },
-  hintText: {
-    color: "white",
-    fontSize: 14,
-    fontWeight: "600",
-    backgroundColor: "rgba(0,0,0,0.6)",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-});
+    // FIXED SCANNER STYLING LAYOUT
+    cameraContainer: { flex: 1, backgroundColor: "#000" },
+    cameraOverlay: {
+      ...StyleSheet.absoluteFill,
+      justifyContent: "space-between",
+      alignItems: "center",
+      backgroundColor: "rgba(0,0,0,0.2)",
+    },
+    cameraHeader: {
+      width: "100%",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingHorizontal: 24,
+    },
+    cameraTitle: { color: "white", fontSize: 20, fontWeight: "bold" },
+    cameraClose: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: "rgba(0,0,0,0.5)",
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    targetFrame: {
+      width: 280,
+      height: 160,
+      borderStyle: "solid",
+      borderWidth: 2,
+      borderColor: Colors.primary,
+      borderRadius: 16,
+    },
+    hintText: {
+      color: "white",
+      fontSize: 14,
+      fontWeight: "600",
+      backgroundColor: "rgba(0,0,0,0.6)",
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 20,
+    },
+  }),
+);
