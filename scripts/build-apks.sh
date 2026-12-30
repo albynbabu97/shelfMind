@@ -9,11 +9,8 @@ out="$RUNNER_TEMP/apks"
 mkdir -p "$out"
 
 apk="$out/ShelfMind-arm64.apk"
-json="$RUNNER_TEMP/arm64.json"
-npx --yes "eas-cli@${EAS_VERSION}" build --platform android --profile arm64 \
-  --non-interactive --wait --json > "$json"
-url=$(jq -er '.[0] | select(.status == "FINISHED") | .artifacts.applicationArchiveUrl // .artifacts.buildUrl' "$json")
-curl --fail --silent --show-error --location --proto '=https' --retry 3 "$url" -o "$apk"
+export GRADLE_OPTS="-Dorg.gradle.workers.max=2 -Dorg.gradle.daemon=false"
+npx --yes "eas-cli@${EAS_VERSION}" build --platform android --profile arm64 --local --non-interactive --output "$apk"
 "$tools/apksigner" verify --print-certs "$apk" |
   awk -v expected="$certificate" -f scripts/check-signer.awk
 package=$("$tools/aapt" dump badging "$apk" | sed -n '/^package: /p')
