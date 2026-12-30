@@ -154,9 +154,9 @@ export default function Wrapped() {
               )}
             </ShareArt>
             <Text style={{ lineHeight: 21, color: Colors.textSecondary }}>
-              Pages come from logged progress. Only books marked completed since
-              completion tracking began have a finish date. Earlier finishes are
-              excluded.
+              Pages reflect logged progress. Finishes count when a saved book
+              moves to Completed. Imported and previously completed books have
+              no assumed finish date.
             </Text>
           </>
         )}

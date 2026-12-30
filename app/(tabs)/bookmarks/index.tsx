@@ -50,7 +50,7 @@ export default function ShelvesScreen() {
               <View style={styles.shelfHeader}>
                 <MaterialCommunityIcons
                   name={item.icon}
-                  color={item.iconColor}
+                  color={theme.dark ? Colors.primary : item.iconColor}
                   size={23}
                 />
               </View>

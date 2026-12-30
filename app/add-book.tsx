@@ -1,4 +1,3 @@
-import { dayKey } from "@/utils/activity";
 import FormScroll from "../components/FormScroll";
 import BookFields from "../components/BookFields";
 import { emptyBook, prepareBook } from "../utils/bookForm";
@@ -118,8 +117,6 @@ export default function AddBookModal() {
       const booksRef = collection(db, "users", user.uid, "books");
       await addDoc(booksRef, {
         ...result.book,
-        completedOn:
-          result.book.shelf === "Completed" ? dayKey(new Date()) : null,
         dateAdded: Date.now(),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),

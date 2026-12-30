@@ -224,14 +224,24 @@ export default function HomeScreen() {
                 >
                   {(
                     [
-                      ["Finished", completedCount, "check-circle", "#7252CF"],
+                      [
+                        "Finished",
+                        completedCount,
+                        "check-circle",
+                        theme.dark ? "#C7B9FF" : "#7252CF",
+                      ],
                       [
                         "Reading",
                         readingBooks.length,
                         "book-open-page-variant",
-                        "#3564D9",
+                        theme.dark ? "#9EBAFF" : "#3564D9",
                       ],
-                      ["Day streak", streak, "fire", "#D44E39"],
+                      [
+                        "Day streak",
+                        streak,
+                        "fire",
+                        theme.dark ? "#FFA895" : "#D44E39",
+                      ],
                     ] as const
                   ).map(([label, value, icon, color]) => (
                     <TouchableOpacity

@@ -108,7 +108,7 @@ const getStyles = themed(({ Colors, heading }) =>
       width: 44,
       height: 44,
       borderRadius: 20,
-      backgroundColor: "rgba(255,255,255,0.5)",
+      backgroundColor: Colors.glass,
       justifyContent: "center",
       alignItems: "center",
     },

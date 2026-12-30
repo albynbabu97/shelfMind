@@ -29,7 +29,7 @@ export default function ShareArt({
   const [palette, setPalette] = useState<number>(0);
   const [busy, setBusy] = useState(false);
   const [story, setStory] = useState(false);
-  const [width, setWidth] = useState(0);
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   async function share(save = false) {
     setBusy(true);
     try {
@@ -38,6 +38,7 @@ export default function ShareArt({
         format: "png",
         result: "tmpfile",
         width: 1080 / PixelRatio.get(),
+        height: (1080 * height) / (width * PixelRatio.get()),
       });
       if (save && reader) {
         await reader.saveCard(uri);
@@ -62,7 +63,7 @@ export default function ShareArt({
       <View
         collapsable={false}
         ref={ref}
-        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        onLayout={(e) => setSize(e.nativeEvent.layout)}
       >
         <LinearGradient
           colors={palettes[palette].colors}
