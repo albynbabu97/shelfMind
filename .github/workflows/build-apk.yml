@@ -18,7 +18,7 @@ permissions:
 # Serialize releases to keep version codes in order.
 concurrency:
   group: android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
