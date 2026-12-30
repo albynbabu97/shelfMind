@@ -4,7 +4,13 @@ declare class Reader extends NativeModule<{
 }> {
   build: number;
   version: string;
-  install(tag: string, code: number, hash: string): Promise<string>;
+  install(
+    tag: string,
+    code: number,
+    hash: string,
+    assetId: string,
+    token: string,
+  ): Promise<string>;
   saveCard(path: string): Promise<boolean>;
   widgets(value: string | null): Promise<void>;
 }
