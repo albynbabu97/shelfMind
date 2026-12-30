@@ -1,7 +1,7 @@
 name: Android APK release
 on:
   push:
-    branches: [main]
+    branches: [preview/widget-111]
   pull_request:
     paths:
       - .github/workflows/build-apk.yml
@@ -68,37 +68,3 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
-    if: github.event_name == 'push'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: signed-apks
-      - name: Publish ARM64 APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          sha256sum --check SHA256SUMS
-          tag="android-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          code=$(cat version-code)
-          hash=$(cut -d' ' -f1 SHA256SUMS)
-          {
-            echo "<!-- shelfmind $code $hash -->"
-            echo "Android build $code"
-            echo
-            echo "Requires an Android device with ARM64 support."
-            echo
-            for apk in ShelfMind-*.apk; do
-              echo "- $apk ($(du -h --apparent-size "$apk" | cut -f1)iB)"
-            done
-          } > notes.md
-          jq -n --arg tag "$tag" --arg date "$(date -u +%FT%TZ)" --rawfile notes notes.md \
-            --argjson bytes "$(stat -c %s ShelfMind-arm64.apk)" --arg hash "$hash" \
-            '{tag_name:$tag,published_at:$date,body:$notes,assets:[{name:"ShelfMind-arm64.apk",size:$bytes,digest:("sha256:"+$hash)}]}' > update.json
-          gh release create "$tag" --target "$GITHUB_SHA" --title "ShelfMind Android #$GITHUB_RUN_NUMBER" \
-            --generate-notes --notes-file notes.md ShelfMind-arm64.apk SHA256SUMS update.json
