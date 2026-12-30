@@ -9,7 +9,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { Colors, eyebrow, heading } from "../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import {
   activeLoans,
   displayDay,
@@ -23,6 +23,9 @@ import Screen from "./Screen";
 type Book = { id: string; title: string; coverImage?: string; loan?: Loan };
 
 export default function LoanBell({ books }: { books: Book[] }) {
+  const theme = useTheme();
+  const { Colors, heading, eyebrow } = theme;
+  const styles = getStyles(theme);
   const [visible, setVisible] = useState(false);
   const loans = useMemo(() => activeLoans(books), [books]);
   const today = localDay();
@@ -133,56 +136,63 @@ export default function LoanBell({ books }: { books: Book[] }) {
     </>
   );
 }
-const styles = StyleSheet.create({
-  icon: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: Colors.cardBackground,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  badge: {
-    position: "absolute",
-    right: -3,
-    top: -3,
-    backgroundColor: Colors.primary,
-    minWidth: 20,
-    minHeight: 20,
-    paddingHorizontal: 4,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  urgent: { backgroundColor: Colors.destructive },
-  count: { color: Colors.cardBackground, fontSize: 11, fontWeight: "700" },
-  header: { flexDirection: "row", alignItems: "center", gap: 10, padding: 22 },
-  list: { paddingBottom: 32 },
-  empty: {
-    marginHorizontal: 22,
-    alignItems: "center",
-    paddingTop: 65,
-    gap: 12,
-  },
-  hint: {
-    textAlign: "center",
-    lineHeight: 22,
-    color: Colors.textSecondary,
-    fontSize: 15,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 15,
-    paddingVertical: 18,
-    marginHorizontal: 22,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  title: { fontWeight: "700", color: Colors.textPrimary, fontSize: 17 },
-  borrower: { fontSize: 15, color: Colors.ink },
-  date: { fontSize: 14, color: Colors.textSecondary },
-  due: { fontSize: 14, fontWeight: "600", color: Colors.primary },
-});
+const getStyles = themed(({ Colors }) =>
+  StyleSheet.create({
+    icon: {
+      width: 46,
+      height: 46,
+      borderRadius: 23,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: Colors.cardBackground,
+      borderWidth: 1,
+      borderColor: Colors.border,
+    },
+    badge: {
+      position: "absolute",
+      right: -3,
+      top: -3,
+      backgroundColor: Colors.button,
+      minWidth: 20,
+      minHeight: 20,
+      paddingHorizontal: 4,
+      borderRadius: 12,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    urgent: { backgroundColor: Colors.destructive },
+    count: { color: "white", fontSize: 11, fontWeight: "700" },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      padding: 22,
+    },
+    list: { paddingBottom: 32 },
+    empty: {
+      marginHorizontal: 22,
+      alignItems: "center",
+      paddingTop: 65,
+      gap: 12,
+    },
+    hint: {
+      textAlign: "center",
+      lineHeight: 22,
+      color: Colors.textSecondary,
+      fontSize: 15,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 15,
+      paddingVertical: 18,
+      marginHorizontal: 22,
+      borderBottomWidth: 1,
+      borderBottomColor: Colors.border,
+    },
+    title: { fontWeight: "700", color: Colors.textPrimary, fontSize: 17 },
+    borrower: { fontSize: 15, color: Colors.ink },
+    date: { fontSize: 14, color: Colors.textSecondary },
+    due: { fontSize: 14, fontWeight: "600", color: Colors.primary },
+  }),
+);

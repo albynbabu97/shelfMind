@@ -1,11 +1,11 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, {
   createContext,
   useCallback,
   useContext,
   useMemo,
   useState,
-} from 'react';
+} from "react";
 import {
   Modal,
   Pressable,
@@ -13,10 +13,10 @@ import {
   Text,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { Colors } from '../constants/Colors';
+} from "react-native";
+import { useTheme, themed, type Theme } from "@/context/Theme";
 
-export type DialogActionStyle = 'default' | 'cancel' | 'destructive';
+export type DialogActionStyle = "default" | "cancel" | "destructive";
 
 export type DialogAction = {
   label: string;
@@ -38,13 +38,19 @@ type DialogContextType = {
 
 const DialogContext = createContext<DialogContextType | null>(null);
 
-function getIconColor(icon?: keyof typeof MaterialCommunityIcons.glyphMap) {
-  if (icon === 'alert-circle' || icon === 'alert') return Colors.destructive;
-  if (icon === 'check-circle') return Colors.success;
+function getIconColor(
+  Colors: Theme["Colors"],
+  icon?: keyof typeof MaterialCommunityIcons.glyphMap,
+) {
+  if (icon === "alert-circle" || icon === "alert") return Colors.destructive;
+  if (icon === "check-circle") return Colors.success;
   return Colors.primary;
 }
 
 export function DialogProvider({ children }: { children: React.ReactNode }) {
+  const theme = useTheme();
+  const { Colors } = theme;
+  const styles = getStyles(theme);
   const [visible, setVisible] = useState(false);
   const [options, setOptions] = useState<DialogOptions | null>(null);
 
@@ -65,7 +71,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
 
   const actions = options?.actions?.length
     ? options.actions
-    : [{ label: 'OK', style: 'default' as const }];
+    : [{ label: "OK", style: "default" as const }];
 
   const value = useMemo(
     () => ({ showDialog, hideDialog }),
@@ -88,13 +94,15 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
               <View
                 style={[
                   styles.iconCircle,
-                  { backgroundColor: `${getIconColor(options.icon)}18` },
+                  {
+                    backgroundColor: `${getIconColor(Colors, options.icon)}18`,
+                  },
                 ]}
               >
                 <MaterialCommunityIcons
                   name={options.icon}
                   size={28}
-                  color={getIconColor(options.icon)}
+                  color={getIconColor(Colors, options.icon)}
                 />
               </View>
             )}
@@ -104,8 +112,8 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
 
             <View style={styles.actions}>
               {actions.map((action, index) => {
-                const isDestructive = action.style === 'destructive';
-                const isCancel = action.style === 'cancel';
+                const isDestructive = action.style === "destructive";
+                const isCancel = action.style === "cancel";
                 const isPrimary =
                   !isCancel && !isDestructive && index === actions.length - 1;
 
@@ -145,94 +153,96 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
 export function useDialog() {
   const context = useContext(DialogContext);
   if (!context) {
-    throw new Error('useDialog must be used within a DialogProvider');
+    throw new Error("useDialog must be used within a DialogProvider");
   }
   return context;
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 340,
-    backgroundColor: Colors.background,
-    borderRadius: 20,
-    padding: 24,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 24,
-    elevation: 10,
-  },
-  iconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  message: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  actions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    width: '100%',
-  },
-  actionButton: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    backgroundColor: Colors.inputBackground,
-  },
-  actionHalf: {
-    flexBasis: '45%',
-    flexGrow: 1,
-  },
-  actionPrimary: {
-    backgroundColor: Colors.primary,
-  },
-  actionDestructive: {
-    backgroundColor: Colors.destructive,
-  },
-  actionCancel: {
-    backgroundColor: Colors.inputBackground,
-  },
-  actionText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.textPrimary,
-  },
-  actionTextPrimary: {
-    color: '#fff',
-  },
-  actionTextDestructive: {
-    color: '#fff',
-  },
-  actionTextCancel: {
-    color: Colors.textSecondary,
-  },
-});
+const getStyles = themed(({ Colors }) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: "rgba(0, 0, 0, 0.45)",
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 24,
+    },
+    card: {
+      width: "100%",
+      maxWidth: 340,
+      backgroundColor: Colors.background,
+      borderRadius: 20,
+      padding: 24,
+      alignItems: "center",
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.15,
+      shadowRadius: 24,
+      elevation: 10,
+    },
+    iconCircle: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      justifyContent: "center",
+      alignItems: "center",
+      marginBottom: 16,
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: Colors.textPrimary,
+      textAlign: "center",
+      marginBottom: 8,
+    },
+    message: {
+      fontSize: 15,
+      lineHeight: 22,
+      color: Colors.textSecondary,
+      textAlign: "center",
+      marginBottom: 24,
+    },
+    actions: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 10,
+      width: "100%",
+    },
+    actionButton: {
+      flex: 1,
+      minHeight: 48,
+      borderRadius: 12,
+      justifyContent: "center",
+      alignItems: "center",
+      paddingHorizontal: 16,
+      backgroundColor: Colors.inputBackground,
+    },
+    actionHalf: {
+      flexBasis: "45%",
+      flexGrow: 1,
+    },
+    actionPrimary: {
+      backgroundColor: Colors.button,
+    },
+    actionDestructive: {
+      backgroundColor: Colors.destructive,
+    },
+    actionCancel: {
+      backgroundColor: Colors.inputBackground,
+    },
+    actionText: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: Colors.textPrimary,
+    },
+    actionTextPrimary: {
+      color: "#fff",
+    },
+    actionTextDestructive: {
+      color: "#fff",
+    },
+    actionTextCancel: {
+      color: Colors.textSecondary,
+    },
+  }),
+);

@@ -20,7 +20,7 @@ import {
   View,
 } from "react-native";
 import Screen from "../components/Screen";
-import { Colors, fieldStyle } from "../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import { useDialog } from "../context/DialogContext";
 import { auth, db, GoogleSignin } from "../firebaseConfig";
 import {
@@ -29,6 +29,9 @@ import {
 } from "../utils/authErrors";
 
 export default function OnboardingScreen() {
+  const theme = useTheme();
+  const { Colors } = theme;
+  const styles = getStyles(theme);
   useDoubleBackExit();
   const { showDialog } = useDialog();
   const [name, setName] = useState("");
@@ -272,92 +275,102 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  flex: { flex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    padding: 24,
-  },
-  scrollContentCentered: {
-    justifyContent: "center",
-    paddingBottom: 40,
-  },
-  logo: {
-    backgroundColor: Colors.primary,
-    height: 78,
-    width: 78,
-    borderRadius: 25,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 16,
-    boxShadow: "0 6px 16px rgba(206,56,38,.2)",
-  },
-  headerContainer: { alignItems: "center", marginBottom: 40 },
-  title: {
-    letterSpacing: -0.7,
-    fontSize: 38,
-    fontWeight: "900",
-    color: Colors.textPrimary,
-    marginBottom: 8,
-  },
-  subtitle: { fontSize: 16, color: Colors.textSecondary },
-  formContainer: { width: "100%" },
-  input: { ...fieldStyle, marginBottom: 16 },
-  passwordContainer: {
-    position: "relative",
-    marginBottom: 16,
-  },
-  passwordInput: {
-    marginBottom: 0,
-    paddingRight: 48,
-  },
-  passwordToggle: {
-    position: "absolute",
-    right: 16,
-    top: 0,
-    height: 56,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  button: {
-    backgroundColor: Colors.primary,
-    borderRadius: 12,
-    height: 56,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 8,
-  },
-  buttonText: { color: "#fff", fontSize: 18, fontWeight: "bold" },
-  dividerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 24,
-  },
-  dividerLine: { flex: 1, height: 1, backgroundColor: Colors.inputBackground },
-  dividerText: {
-    marginHorizontal: 16,
-    color: Colors.textSecondary,
-    fontWeight: "bold",
-  },
-  googleButton: {
-    flexDirection: "row",
-    backgroundColor: Colors.background,
-    borderWidth: 1,
-    borderColor: Colors.inputBackground,
-    borderRadius: 12,
-    height: 56,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  googleButtonText: {
-    color: Colors.textPrimary,
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  toggleButton: { marginTop: 24, alignItems: "center", padding: 8 },
-  toggleText: { color: Colors.textSecondary, fontSize: 14, fontWeight: "600" },
-});
+const getStyles = themed(({ Colors, fieldStyle }) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: Colors.background,
+    },
+    flex: { flex: 1 },
+    scrollContent: {
+      flexGrow: 1,
+      padding: 24,
+    },
+    scrollContentCentered: {
+      justifyContent: "center",
+      paddingBottom: 40,
+    },
+    logo: {
+      backgroundColor: Colors.button,
+      height: 78,
+      width: 78,
+      borderRadius: 25,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 16,
+      boxShadow: "0 6px 16px rgba(206,56,38,.2)",
+    },
+    headerContainer: { alignItems: "center", marginBottom: 40 },
+    title: {
+      letterSpacing: -0.7,
+      fontSize: 38,
+      fontWeight: "900",
+      color: Colors.textPrimary,
+      marginBottom: 8,
+    },
+    subtitle: { fontSize: 16, color: Colors.textSecondary },
+    formContainer: { width: "100%" },
+    input: { ...fieldStyle, marginBottom: 16 },
+    passwordContainer: {
+      position: "relative",
+      marginBottom: 16,
+    },
+    passwordInput: {
+      marginBottom: 0,
+      paddingRight: 48,
+    },
+    passwordToggle: {
+      position: "absolute",
+      right: 16,
+      top: 0,
+      height: 56,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    button: {
+      backgroundColor: Colors.button,
+      borderRadius: 12,
+      height: 56,
+      justifyContent: "center",
+      alignItems: "center",
+      marginTop: 8,
+    },
+    buttonText: { color: "#fff", fontSize: 18, fontWeight: "bold" },
+    dividerRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginVertical: 24,
+    },
+    dividerLine: {
+      flex: 1,
+      height: 1,
+      backgroundColor: Colors.inputBackground,
+    },
+    dividerText: {
+      marginHorizontal: 16,
+      color: Colors.textSecondary,
+      fontWeight: "bold",
+    },
+    googleButton: {
+      flexDirection: "row",
+      backgroundColor: Colors.background,
+      borderWidth: 1,
+      borderColor: Colors.inputBackground,
+      borderRadius: 12,
+      height: 56,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    googleButtonText: {
+      color: Colors.textPrimary,
+      fontSize: 16,
+      fontWeight: "bold",
+    },
+    toggleButton: { marginTop: 24, alignItems: "center", padding: 8 },
+    toggleText: {
+      color: Colors.textSecondary,
+      fontSize: 14,
+      fontWeight: "600",
+    },
+  }),
+);

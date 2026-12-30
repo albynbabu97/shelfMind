@@ -1,13 +1,16 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Colors, eyebrow, heading, surface } from "../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import { getBookShelf } from "../constants/Shelves";
 import { readingProgress } from "../utils/reading";
 
 type Props = { book: Parameters<typeof readingProgress>[0] };
 
 export default function ReadingProgress({ book }: Props) {
+  const theme = useTheme();
+  const { Colors, eyebrow } = theme;
+  const styles = getStyles(theme);
   const { page, total, percent, remaining } = readingProgress(book);
   const [pace, setPace] = useState(20);
   const [expanded, setExpanded] = useState(false);
@@ -103,49 +106,56 @@ export default function ReadingProgress({ book }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    ...surface,
-    marginHorizontal: 20,
-    marginBottom: 24,
-    padding: 18,
-    gap: 12,
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 6,
-  },
-  percent: { fontWeight: "700", fontSize: 18, color: Colors.primary },
-  track: {
-    height: 7,
-    borderRadius: 5,
-    backgroundColor: Colors.inputBackground,
-  },
-  fill: { height: 7, borderRadius: 5, backgroundColor: Colors.primary },
-  page: { fontSize: 16, fontWeight: "600", color: Colors.textPrimary },
-  detail: { fontSize: 14, color: Colors.textSecondary },
-  plan: { borderTopWidth: 1, borderColor: Colors.border, paddingTop: 4 },
-  toggle: { flexDirection: "row", gap: 9, alignItems: "center", minHeight: 44 },
-  toggleText: {
-    flex: 1,
-    color: Colors.primary,
-    fontWeight: "600",
-    fontSize: 15,
-  },
-  options: { flexDirection: "row", gap: 8, marginVertical: 10 },
-  option: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 14,
-    backgroundColor: Colors.primaryLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  selected: { backgroundColor: Colors.primary },
-  choice: { color: Colors.primary, fontWeight: "700", fontSize: 16 },
-  active: { color: Colors.cardBackground },
-  estimate: { ...heading, fontSize: 18, letterSpacing: 0 },
-});
+const getStyles = themed(({ Colors, heading, surface }) =>
+  StyleSheet.create({
+    card: {
+      ...surface,
+      marginHorizontal: 20,
+      marginBottom: 24,
+      padding: 18,
+      gap: 12,
+    },
+    row: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: 6,
+    },
+    percent: { fontWeight: "700", fontSize: 18, color: Colors.primary },
+    track: {
+      height: 7,
+      borderRadius: 5,
+      backgroundColor: Colors.inputBackground,
+    },
+    fill: { height: 7, borderRadius: 5, backgroundColor: Colors.button },
+    page: { fontSize: 16, fontWeight: "600", color: Colors.textPrimary },
+    detail: { fontSize: 14, color: Colors.textSecondary },
+    plan: { borderTopWidth: 1, borderColor: Colors.border, paddingTop: 4 },
+    toggle: {
+      flexDirection: "row",
+      gap: 9,
+      alignItems: "center",
+      minHeight: 44,
+    },
+    toggleText: {
+      flex: 1,
+      color: Colors.primary,
+      fontWeight: "600",
+      fontSize: 15,
+    },
+    options: { flexDirection: "row", gap: 8, marginVertical: 10 },
+    option: {
+      flex: 1,
+      minHeight: 44,
+      borderRadius: 14,
+      backgroundColor: Colors.primaryLight,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    selected: { backgroundColor: Colors.button },
+    choice: { color: Colors.primary, fontWeight: "700", fontSize: 16 },
+    active: { color: "white" },
+    estimate: { ...heading, fontSize: 18, letterSpacing: 0 },
+  }),
+);

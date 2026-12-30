@@ -1,10 +1,11 @@
+import { useUpdates } from "@/context/Updates";
 import { useKeyboardState } from "react-native-keyboard-controller";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router, Tabs } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/build/react-navigation/bottom-tabs";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Colors } from "../../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 
 const icons: Record<
   string,
@@ -20,6 +21,10 @@ const icons: Record<
 };
 
 function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const theme = useTheme();
+  const { Colors } = theme;
+  const styles = getStyles(theme);
+  const { available } = useUpdates();
   const { bottom } = useSafeAreaInsets();
   const keyboardOpen = useKeyboardState((state) => state.isVisible);
   if (keyboardOpen) return null;
@@ -51,6 +56,19 @@ function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               else if (!active) navigation.navigate(route.name, route.params);
             }}
           >
+            {route.name === "profile" && available && (
+              <View
+                style={{
+                  position: "absolute",
+                  top: 8,
+                  right: "24%",
+                  width: 10,
+                  height: 10,
+                  borderRadius: 5,
+                  backgroundColor: Colors.destructive,
+                }}
+              />
+            )}
             {add ? (
               <View style={styles.add}>
                 <MaterialCommunityIcons
@@ -102,42 +120,44 @@ export default function TabLayout() {
   );
 }
 
-const styles = StyleSheet.create({
-  bar: {
-    position: "absolute",
-    alignSelf: "center",
-    width: "93%",
-    maxWidth: 580,
-    flexDirection: "row",
-    minHeight: 68,
-    borderRadius: 26,
-    paddingHorizontal: 5,
-    backgroundColor: "#FAFAFFFA",
-    borderWidth: 1,
-    borderColor: Colors.border,
-    boxShadow: "0 4px 20px rgba(38,26,43,0.14)",
-  },
-  cell: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 3,
-    paddingVertical: 8,
-  },
-  icon: { includeFontPadding: false, textAlignVertical: "center" },
-  label: {
-    includeFontPadding: false,
-    fontSize: 11,
-    lineHeight: 14,
-    fontWeight: "700",
-  },
-  add: {
-    width: 46,
-    height: 46,
-    borderRadius: 25,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: Colors.primary,
-    boxShadow: "0 4px 9px rgba(79,63,222,.23)",
-  },
-});
+const getStyles = themed(({ Colors }) =>
+  StyleSheet.create({
+    bar: {
+      position: "absolute",
+      alignSelf: "center",
+      width: "93%",
+      maxWidth: 580,
+      flexDirection: "row",
+      minHeight: 68,
+      borderRadius: 26,
+      paddingHorizontal: 5,
+      backgroundColor: Colors.bar,
+      borderWidth: 1,
+      borderColor: Colors.border,
+      boxShadow: "0 4px 20px rgba(38,26,43,0.14)",
+    },
+    cell: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 3,
+      paddingVertical: 8,
+    },
+    icon: { includeFontPadding: false, textAlignVertical: "center" },
+    label: {
+      includeFontPadding: false,
+      fontSize: 11,
+      lineHeight: 14,
+      fontWeight: "700",
+    },
+    add: {
+      width: 46,
+      height: 46,
+      borderRadius: 25,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: Colors.button,
+      boxShadow: "0 4px 9px rgba(79,63,222,.23)",
+    },
+  }),
+);

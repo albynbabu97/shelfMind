@@ -1,4 +1,4 @@
-import { Colors } from "../constants/Colors";
+import { useTheme } from "@/context/Theme";
 
 export default function LoanDate({
   value,
@@ -12,6 +12,8 @@ export default function LoanDate({
   onSelect: (day: string) => void;
   onClose: () => void;
 }) {
+  const theme = useTheme();
+  const { Colors } = theme;
   return (
     <input
       aria-label="Choose date"

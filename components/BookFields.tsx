@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Colors, eyebrow, fieldStyle } from "../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import { GENRES } from "../constants/Genres";
 import { READING_SHELVES } from "../constants/Shelves";
 import type { BookForm } from "../utils/bookForm";
@@ -27,6 +27,9 @@ export default function BookFields({
   disabled,
   onCoverBusy,
 }: Props) {
+  const theme = useTheme();
+  const { Colors, eyebrow } = theme;
+  const styles = getStyles(theme);
   const finished = form.shelf === "Completed" && Number(form.pageCount) > 0;
   return (
     <>
@@ -187,59 +190,61 @@ export default function BookFields({
     </>
   );
 }
-const styles = StyleSheet.create({
-  favoriteRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: Colors.cardBackground,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    height: 50,
-    marginBottom: 16,
-  },
-  favoriteLabel: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  favoriteText: {
-    fontSize: 16,
-    color: Colors.textPrimary,
-    fontWeight: "600",
-  },
-  row: { flexDirection: "row", alignItems: "center" },
-  halfInput: { width: "48%" },
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: Colors.textSecondary,
-    marginBottom: 8,
-    marginTop: 16,
-  },
-  input: { ...fieldStyle },
-  multilineInput: { minHeight: 112, paddingVertical: 14, lineHeight: 22 },
-  starsRow: {
-    alignItems: "center",
-    flexWrap: "wrap",
-    flexDirection: "row",
-    gap: 8,
-  },
-  chip: {
-    backgroundColor: Colors.cardBackground,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  chipActive: {
-    backgroundColor: Colors.primaryLight,
-    borderColor: Colors.primary,
-  },
-  chipText: { color: Colors.textSecondary, fontWeight: "600" },
-  chipTextActive: { color: Colors.primary, fontWeight: "bold" },
-});
+const getStyles = themed(({ Colors, fieldStyle }) =>
+  StyleSheet.create({
+    favoriteRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      backgroundColor: Colors.cardBackground,
+      borderWidth: 1,
+      borderColor: Colors.border,
+      borderRadius: 14,
+      paddingHorizontal: 16,
+      height: 50,
+      marginBottom: 16,
+    },
+    favoriteLabel: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    favoriteText: {
+      fontSize: 16,
+      color: Colors.textPrimary,
+      fontWeight: "600",
+    },
+    row: { flexDirection: "row", alignItems: "center" },
+    halfInput: { width: "48%" },
+    label: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: Colors.textSecondary,
+      marginBottom: 8,
+      marginTop: 16,
+    },
+    input: { ...fieldStyle },
+    multilineInput: { minHeight: 112, paddingVertical: 14, lineHeight: 22 },
+    starsRow: {
+      alignItems: "center",
+      flexWrap: "wrap",
+      flexDirection: "row",
+      gap: 8,
+    },
+    chip: {
+      backgroundColor: Colors.cardBackground,
+      paddingHorizontal: 16,
+      paddingVertical: 10,
+      borderRadius: 20,
+      marginRight: 8,
+      borderWidth: 1,
+      borderColor: Colors.border,
+    },
+    chipActive: {
+      backgroundColor: Colors.primaryLight,
+      borderColor: Colors.primary,
+    },
+    chipText: { color: Colors.textSecondary, fontWeight: "600" },
+    chipTextActive: { color: Colors.primary, fontWeight: "bold" },
+  }),
+);

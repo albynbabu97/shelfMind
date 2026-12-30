@@ -1,6 +1,6 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Platform } from "react-native";
-import { Colors } from "../constants/Colors";
+import { useTheme } from "@/context/Theme";
 import { calendarDate, localDay } from "../utils/loans";
 
 export type Props = {
@@ -18,6 +18,8 @@ export default function LoanDate({
   onSelect,
   onClose,
 }: Props) {
+  const theme = useTheme();
+  const { Colors } = theme;
   return (
     <DateTimePicker
       mode="date"
@@ -26,7 +28,7 @@ export default function LoanDate({
       minimumDate={minimum ? calendarDate(minimum) : undefined}
       maximumDate={maximum ? calendarDate(maximum) : undefined}
       accentColor={Colors.primary}
-      themeVariant="light"
+      themeVariant={theme.dark ? "dark" : "light"}
       onDismiss={onClose}
       onValueChange={(_, date) => {
         onSelect(localDay(date));

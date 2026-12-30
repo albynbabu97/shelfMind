@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Alert, AppState, Platform, Switch, Text, View } from "react-native";
-import { Colors, surface } from "../constants/Colors";
+import { useTheme } from "@/context/Theme";
 const identifier = "shelfmind-evening";
 export default function Reminder() {
+  const theme = useTheme();
+  const { Colors, surface } = theme;
   const [active, setActive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);

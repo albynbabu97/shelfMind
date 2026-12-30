@@ -3,7 +3,8 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Colors, serif, surface } from "../constants/Colors";
+import { serif } from "@/constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import { getBookShelf, isBookFavorite } from "../constants/Shelves";
 
 type CoverData = { title: string; coverImage?: string };
@@ -26,6 +27,9 @@ export function BookCover({
   width: number;
   onImageError?: () => void;
 }) {
+  const theme = useTheme();
+  const { Colors } = theme;
+  const styles = getStyles(theme);
   const [failed, setFailed] = useState<string>();
   const uri = book.coverImage;
   const title = book.title || "Untitled";
@@ -79,6 +83,8 @@ export function BookCover({
 }
 
 export function ShelfBadge({ book }: { book: Pick<Entry, "shelf"> }) {
+  const theme = useTheme();
+  const styles = getStyles(theme);
   const status = getBookShelf(book);
   const palette = SHELVES.find((item) => item.name === status);
   return (
@@ -97,6 +103,9 @@ export function ShelfBadge({ book }: { book: Pick<Entry, "shelf"> }) {
 }
 
 export function BookRow({ book, excerpt }: { book: Entry; excerpt?: string }) {
+  const theme = useTheme();
+  const { Colors } = theme;
+  const styles = getStyles(theme);
   return (
     <TouchableOpacity
       accessibilityRole="button"
@@ -147,65 +156,67 @@ export function BookRow({ book, excerpt }: { book: Entry; excerpt?: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  excerpt: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: Colors.primary,
-  },
-  cover: {
-    borderRadius: 5,
-    overflow: "hidden",
-    boxShadow: "0 3px 6px rgba(18,40,34,0.16)",
-  },
-  frame: {
-    flex: 1,
-    margin: "9%",
-    borderWidth: 1,
-    borderColor: "#D8BF84",
-    justifyContent: "space-evenly",
-    alignItems: "center",
-    padding: "4%",
-  },
-  spine: {
-    position: "absolute",
-    left: "4%",
-    width: "3%",
-    height: "100%",
-    backgroundColor: "#0002",
-    borderRightColor: "#fff3",
-    borderRightWidth: 1,
-  },
-  row: {
-    ...surface,
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 13,
-    gap: 14,
-    marginBottom: 12,
-  },
-  title: {
-    color: Colors.textPrimary,
-    fontWeight: "700",
-    letterSpacing: -0.3,
-    fontSize: 17,
-  },
-  author: { color: Colors.textSecondary, fontSize: 14 },
-  meta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flexWrap: "wrap",
-    marginTop: 4,
-  },
-  rating: { flexDirection: "row", alignItems: "center", gap: 3 },
-  status: {
-    backgroundColor: Colors.primaryLight,
-    color: Colors.primary,
-    fontSize: 12,
-    fontWeight: "600",
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-});
+const getStyles = themed(({ Colors, surface }) =>
+  StyleSheet.create({
+    excerpt: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: Colors.primary,
+    },
+    cover: {
+      borderRadius: 5,
+      overflow: "hidden",
+      boxShadow: "0 3px 6px rgba(18,40,34,0.16)",
+    },
+    frame: {
+      flex: 1,
+      margin: "9%",
+      borderWidth: 1,
+      borderColor: "#D8BF84",
+      justifyContent: "space-evenly",
+      alignItems: "center",
+      padding: "4%",
+    },
+    spine: {
+      position: "absolute",
+      left: "4%",
+      width: "3%",
+      height: "100%",
+      backgroundColor: "#0002",
+      borderRightColor: "#fff3",
+      borderRightWidth: 1,
+    },
+    row: {
+      ...surface,
+      flexDirection: "row",
+      alignItems: "center",
+      padding: 13,
+      gap: 14,
+      marginBottom: 12,
+    },
+    title: {
+      color: Colors.textPrimary,
+      fontWeight: "700",
+      letterSpacing: -0.3,
+      fontSize: 17,
+    },
+    author: { color: Colors.textSecondary, fontSize: 14 },
+    meta: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      flexWrap: "wrap",
+      marginTop: 4,
+    },
+    rating: { flexDirection: "row", alignItems: "center", gap: 3 },
+    status: {
+      backgroundColor: Colors.primaryLight,
+      color: Colors.primary,
+      fontSize: 12,
+      fontWeight: "600",
+      paddingHorizontal: 9,
+      paddingVertical: 4,
+      borderRadius: 8,
+    },
+  }),
+);

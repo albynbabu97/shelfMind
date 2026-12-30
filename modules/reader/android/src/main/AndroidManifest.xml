@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <application>
+    <provider android:name="expo.modules.reader.UpdateProvider" android:authorities="${applicationId}.readerUpdates" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/sm_paths"/>
+    </provider>
+    <receiver android:name="expo.modules.reader.StreakWidget" android:exported="false" android:label="ShelfMind · Streak">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/sm_streak"/>
+    </receiver>
+    <receiver android:name="expo.modules.reader.ReadingWidget" android:exported="false" android:label="ShelfMind · Reading">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/sm_reading"/>
+    </receiver>
+    <receiver android:name="expo.modules.reader.LibraryWidget" android:exported="false" android:label="ShelfMind · Library">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/sm_library"/>
+    </receiver>
+  </application></manifest>

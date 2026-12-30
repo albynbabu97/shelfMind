@@ -18,5 +18,8 @@ curl --fail --silent --show-error --location --proto '=https' --retry 3 "$url" -
   awk -v expected="$certificate" -f scripts/check-signer.awk
 package=$("$tools/aapt" dump badging "$apk" | sed -n '/^package: /p')
 [[ "$package" == "package: name='com.albynbabu.ShelfMind' "* ]] || { echo "Unexpected app ID"; exit 1; }
+code=$(echo "$package" | cut -d"'" -f4)
+[[ "$code" =~ ^[1-9][0-9]*$ ]] || exit 1
+echo "$code" > "$out/version-code"
 python3 scripts/check-apk.py "$apk"
 (cd "$out" && sha256sum ShelfMind-arm64.apk > SHA256SUMS)

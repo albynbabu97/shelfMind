@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import Screen from "../../../components/Screen";
-import { Colors, heading } from "../../../constants/Colors";
+import { useTheme, themed } from "@/context/Theme";
 import { getBooksForShelf } from "../../../constants/Shelves";
 import { SHELVES } from "../../../constants/ShelfStyles";
 import { ShelfBooks } from "../../../context/ShelfBooks";
@@ -19,6 +19,9 @@ import { useContext } from "react";
 import { BookRow } from "../../../components/LibraryBook";
 import { useLocalSearchParams, Redirect } from "expo-router";
 export default function ShelfScreen() {
+  const theme = useTheme();
+  const { Colors } = theme;
+  const styles = getStyles(theme);
   const books = useContext(ShelfBooks);
   const { shelf: selectedShelf } = useLocalSearchParams<{ shelf: string }>();
   const navigation = useNavigation();
@@ -90,30 +93,36 @@ export default function ShelfScreen() {
     </Screen>
   );
 }
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  drillDownHeader: {
-    flexDirection: "row",
-    gap: 16,
-    alignItems: "center",
-    paddingHorizontal: 24,
-    paddingVertical: 24,
-  },
-  drillDownTitle: { ...heading, fontSize: 26, marginBottom: 4 },
-  closeCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
+const getStyles = themed(({ Colors, heading }) =>
+  StyleSheet.create({
+    container: { flex: 1 },
+    drillDownHeader: {
+      flexDirection: "row",
+      gap: 16,
+      alignItems: "center",
+      paddingHorizontal: 24,
+      paddingVertical: 24,
+    },
+    drillDownTitle: { ...heading, fontSize: 26, marginBottom: 4 },
+    closeCircle: {
+      width: 44,
+      height: 44,
+      borderRadius: 20,
+      backgroundColor: "rgba(255,255,255,0.5)",
+      justifyContent: "center",
+      alignItems: "center",
+    },
 
-  listContent: { paddingHorizontal: 24, paddingBottom: 126 },
-  emptyState: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 60,
-  },
-  emptyStateText: { color: Colors.textSecondary, marginTop: 16, fontSize: 16 },
-});
+    listContent: { paddingHorizontal: 24, paddingBottom: 126 },
+    emptyState: {
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 60,
+    },
+    emptyStateText: {
+      color: Colors.textSecondary,
+      marginTop: 16,
+      fontSize: 16,
+    },
+  }),
+);
